@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+langgraph
+httpx
+itsdangerous
+python-multipart
+numpy
+scipy
+scikit-learn
+rapidfuzz
+networkx
+qdrant-client
+torch
+transformers
+sentence-transformers
+huggingface-hub
+pytest

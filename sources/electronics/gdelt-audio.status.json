@@ -1,0 +1,12 @@
+{
+ "source": "gdelt-audio",
+ "label": "GDELT Project Global News (Audio)",
+ "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=earbuds%20sourcelang:eng&mode=ArtList&maxrecords=30&format=json",
+ "attempted_at": "2026-12-13T00:42:29.939873+00:00",
+ "last_success": "2026-12-13T00:42:29.939873+00:00",
+ "restrictions": "Public GDELT Doc 2.0 API. Subject to upstream query timeouts and rate limits; English media coverage only.",
+ "ok": true,
+ "count": 30,
+ "sha256": "872b037db80eb98cd220c86815cd9cce0feef1661e2768cf3435363e633074ac",
+ "freshness": "fresh"
+}

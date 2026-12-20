@@ -1,0 +1,12 @@
+{
+ "source": "amazon-india",
+ "label": "Amazon India Historical Electronics Catalog",
+ "url": "https://raw.githubusercontent.com/thanhmaitran/amazon-product-intelligence/main/data/raw/amazon.csv",
+ "attempted_at": "2026-12-12T23:30:13.657590+00:00",
+ "last_success": "2026-12-12T23:30:13.657590+00:00",
+ "restrictions": "Historical snapshot via GitHub research mirror. Undated INR prices; review_content concatenates multiple reviews without per-review dates.",
+ "ok": true,
+ "count": 170,
+ "sha256": "4ba126c4ba8edd35e62e94ce1c853073d832de380184ab4f5f97d1e314882c77",
+ "freshness": "fresh"
+}

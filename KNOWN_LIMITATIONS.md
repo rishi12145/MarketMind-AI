@@ -1,0 +1,6 @@
+# Known Limitations
+
+1. **External Cloud LLM & Ollama Not Configured Locally:** Neither `GEMINI_API_KEY`, `OPENAI_API_KEY`, nor a local Ollama daemon (`http://127.0.0.1:11434`) was configured on this machine during evaluation. The hybrid router therefore fell back automatically to offline `Qwen2.5-0.5B-Instruct` on CPU (~`61 s` planning, ~`41 s` synthesis). Configuring a Gemini API key in `.env` or the UI Settings credential vault enables cloud inference without code changes.
+2. **CPU-Only Local Fallback Capacity:** On a 2-core / 8 GB physical RAM laptop (~`3.677 GiB` Docker memory limit), `Qwen2.5-0.5B-Instruct` is used solely as a compact offline fallback with conservative CPU generation limits (`local_max_tokens=64` in `lightweight` profile) to prevent memory exhaustion and multi-minute stalls; richer synthesis is unlocked automatically when Gemini/OpenAI credentials are provided.
+3. **GDELT Upstream Failures:** `gdelt-audio` returned `HTTP 400` / timeouts during ingestion from this host; connector status exposes the error transparently rather than hiding or fabricating news records.
+4. **Historical Catalog Scope:** `amazon-india` and `uci-audio` contain historical snapshots without individual observation timestamps (`historical=True`), so they cannot represent current merchant prices or current market share.

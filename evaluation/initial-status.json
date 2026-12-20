@@ -1,0 +1,18 @@
+﻿{
+  "status": "unavailable",
+  "experiments": {
+    "sentiment_holdout": {
+      "status": "awaiting_dataset_and_execution",
+      "command": "python -m evaluation.sentiment_benchmark <original-UCI-ZIP>",
+      "reason": "No UCI ZIP or trained model was present at implementation time. The ML worker could not launch the installed Python environment or download the dataset from its sandbox."
+    },
+    "transformer_inference": {
+      "status": "awaiting_model",
+      "reason": "No local model path, cache or installed transformer runtime was verified."
+    },
+    "retrieval": {
+      "status": "awaiting_paired_catalog_records",
+      "command": "python -m evaluation.retrieval_benchmark"
+    }
+  }
+}

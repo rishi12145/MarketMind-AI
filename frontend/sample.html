@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MarketMind AI</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#20372d;font:16px Inter,Segoe UI,sans-serif}header,main,nav{padding:20px max(5vw,18px)}header{background:#173a30;color:white;display:flex;align-items:center;justify-content:space-between}header strong{font-size:25px}nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #ced7cd}button,a{cursor:pointer;color:inherit}button{font:inherit;border:1px solid #bfcabf;border-radius:6px;background:white;padding:8px 13px}button.active,header button{background:#d9ee9e;color:#18392e}main{max-width:1280px;margin:auto}h1{font:clamp(36px,5vw,66px) Georgia,serif;margin:12px 0 24px}article{background:#fff;border:1px solid #d4dbd0;border-radius:10px;padding:20px;margin-bottom:12px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}b.metric{font:40px Georgia;display:block}small{color:#526559}p{line-height:1.55}input{font:inherit;width:80px;padding:7px}canvas{width:100%;height:165px}header small{color:#cfdbca}summary{cursor:pointer}</style>
+<header><div><strong>MarketMind AI — Sample Workspace</strong><br><small>Fictional Protein Supplements Demo</small></div><a href="/">Open Main Platform</a><a href="/oil">Oil Benchmark Demo</a><button id="run">Run investigation</button></header><nav id="nav"></nav><main><small>PROTEIN SUPPLEMENTS &nbsp; / &nbsp; SAMPLE WORKSPACE</small><h1 id="heading"></h1><div id="content" aria-live="polite">Loading observations…</div></main>
+<script>
+const tabs=['Overview','Competitors','Customers','Opportunities','Activity','Reports','Alerts'];
+let current=tabs[0],data;
+const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=(title,body)=>'<article><h3>'+escapeText(title)+'</h3>'+body+'</article>';
+const signal=s=>card(s.title,'<b>'+s.change+'%</b> against prior median<p>'+escapeText(s.recommendation)+'</p><details><summary>Price evidence</summary>'+s.evidence.map(escapeText).join(' · ')+'</details>');
+function render(){
+ heading.textContent=current;
+ nav.replaceChildren(...tabs.map(t=>{const b=document.createElement('button');b.textContent=t;b.className=t===current?'active':'';b.onclick=()=>{current=t;render()};return b}));
+ const d=data;
+ const prices=d.series.map((s,i)=>card(s.retailer,'<small>'+escapeText(s.product)+'</small><h2>₹'+s.history.at(-1).price+'</h2><canvas data-chart="'+i+'" aria-label="Price history"></canvas><details><summary>Daily observations</summary>'+s.history.map(r=>'<p>'+escapeText(r.date)+' · ₹'+r.price+'</p>').join('')+'</details>')).join('');
+ const views={
+ Overview:'<section>'+[[d.series.length,'Tracked listings'],[d.reviews.length,'Reviews'],[d.opportunities.length,'Topics'],[d.alerts.length,'Active alerts']].map(([v,k])=>'<article><b class="metric">'+v+'</b>'+k+'</article>').join('')+'</section><h2>Price movements</h2>'+d.signals.map(signal).join('')+'<h2>Price history</h2><section>'+prices+'</section>',
+ Competitors:'<section>'+prices+'</section>', Customers:d.reviews.map(r=>card(r.sentiment,'<p>'+escapeText(r.text)+'</p><small>'+escapeText(r.id)+'</small>')).join(''),
+ Opportunities:d.opportunities.map(o=>card(o.topic,'<b>'+o.mentions+' mentions</b><p>'+escapeText(o.recommendation)+'</p><small>'+o.evidence.map(escapeText).join(', ')+'</small><p>'+o.headlines.map(escapeText).join(' · ')+'</p>')).join(''),
+ Activity:card('Latest investigation',d.activity.concat(d.issues).map(a=>'<p>'+escapeText(a)+'</p>').join('')),
+ Reports:d.history.map(r=>card(new Date(r.time).toLocaleString(),'<a href="/api/report/'+r.id+'">Download strategy report</a>')).join(''),
+ Alerts:card('Price movement threshold','<form id="rule"><label>Absolute change (%) <input name="threshold" type="number" min="5" max="100" step="0.1" required value="'+d.threshold+'"></label> <button>Save rule</button></form>')+(d.alerts.map(signal).join('')||'<p>No matching alerts.</p>')};
+ content.innerHTML=views[current]||'<p>No observations yet.</p>';
+ document.querySelectorAll('canvas').forEach(el=>{const rows=d.series[+el.dataset.chart].history;const ctx=el.getContext('2d');el.width=600;el.height=160;const values=rows.map(r=>r.price),min=Math.min(...values),span=Math.max(...values)-min||1;ctx.strokeStyle='#31745e';ctx.lineWidth=4;ctx.beginPath();values.forEach((v,i)=>{const x=10+i*580/Math.max(1,values.length-1),y=145-(v-min)*125;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()});
+ const form=document.querySelector('#rule');if(form)form.onsubmit=e=>{e.preventDefault();load('/api/rule',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({threshold:Number(form.threshold.value)})})};
+}
+async function load(url='/api/snapshot',options={}){run.disabled=true;try{const res=await fetch(url,options);if(!res.ok)throw Error(res.statusText);data=await res.json();render()}catch(e){content.textContent='Could not load investigation. '+e.message}finally{run.disabled=false}}
+run.onclick=()=>load('/api/run',{method:'POST'});load();
+</script></html>
+

@@ -1,0 +1,12 @@
+{
+ "source": "hn-earbuds",
+ "label": "Hacker News Stories (Algolia API)",
+ "url": "https://hn.algolia.com/api/v1/search_by_date?query=earbuds&tags=story&hitsPerPage=60",
+ "attempted_at": "2026-12-12T23:30:24.234971+00:00",
+ "last_success": "2026-12-12T23:30:24.234971+00:00",
+ "restrictions": "Public community stories via Algolia HN API. English tech community; does not represent verified buyers or all geographies.",
+ "ok": true,
+ "count": 56,
+ "sha256": "5205b9d4b32a73ad998aa77f73549a2c83659ad337902707e5c607341e62b31f",
+ "freshness": "fresh"
+}

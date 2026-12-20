@@ -1,0 +1,12 @@
+{
+ "source": "hn-comments",
+ "label": "Hacker News Comments (Algolia API)",
+ "url": "https://hn.algolia.com/api/v1/search_by_date?query=earbuds&tags=comment&hitsPerPage=60",
+ "attempted_at": "2026-12-12T23:30:28.191464+00:00",
+ "last_success": "2026-12-12T23:30:28.191464+00:00",
+ "restrictions": "Public community comments via Algolia HN API. Reflects commenter opinions; not verified purchase reviews.",
+ "ok": true,
+ "count": 57,
+ "sha256": "253a3859afe660e3fca80739efeb8e18f0a4b09f23834771aaae1397deeaa253",
+ "freshness": "fresh"
+}

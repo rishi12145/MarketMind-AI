@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MarketMind AI — Autonomous Competitive Intelligence Platform</title>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --surface: #ffffff;
+      --sidebar: #10261f;
+      --sidebar-hover: #1b3b30;
+      --accent: #146c53;
+      --accent-bright: #d4f08e;
+      --text: #15251f;
+      --muted: #5a6d65;
+      --border: #dce3dd;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 7px; padding: 8px 13px; font-weight: 500; transition: 0.15s; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: #0f5440; }
+    button.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    input, select, textarea { border: 1px solid #c7d2ca; border-radius: 7px; padding: 8px 10px; background: #fff; color: var(--text); width: 100%; }
+    textarea { min-height: 82px; resize: vertical; }
+
+    /* Auth Gate */
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #10261f 0%, #1c4437 100%); }
+    .auth-card { width: 100%; max-width: 440px; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; }
+    .auth-tabs { display: flex; gap: 8px; margin: 16px 0; }
+    .auth-tabs button { flex: 1; }
+    .auth-tabs button.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+
+    /* App Shell */
+    .shell { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
+    aside { background: var(--sidebar); color: #e4ede8; display: flex; flex-direction: column; padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .brand { padding: 6px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 10px; }
+    .brand strong { font-size: 18px; display: block; color: #fff; }
+    .brand small { color: #a7beb4; font-size: 12px; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; border: 0; color: #d1dfd8; padding: 8px 11px; border-radius: 7px; margin-bottom: 2px; font-size: 13px; }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active { background: var(--accent-bright); color: #10261f; font-weight: 600; }
+    .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; display: grid; gap: 6px; }
+    .side-footer a { color: #b7d8c9; padding: 3px 8px; display: block; }
+
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    header.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .ws-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ws-bar select { width: auto; min-width: 240px; }
+    main.view { padding: 22px 24px; max-width: 1360px; width: 100%; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 16px; }
+    .kpi { font-size: 28px; font-weight: 700; color: var(--sidebar); display: block; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #e8f1ec; color: #164e3d; margin-right: 4px; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.danger { background: #fee2e2; color: #991b1b; }
+    .pill.hist { background: #ede9fe; color: #5b21b6; }
+    .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; border: 1px solid; }
+    .banner.error { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .banner.info { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8faf8; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    pre.code { background: #f6f8f6; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; max-height: 380px; white-space: pre-wrap; font-size: 12px; }
+    svg.kg-canvas { width: 100%; height: 460px; background: #fafcfa; border: 1px solid var(--border); border-radius: 10px; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { height: auto; position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const NAV = [
+      'Executive Overview',
+      'Business Workspace',
+      'Competitor Intelligence',
+      'Product Intelligence',
+      'Customer Intelligence',
+      'Market Trends',
+      'Market Opportunity Explorer',
+      'Autonomous Deep Research',
+      'Agent Operations Centre',
+      'Market Knowledge Graph',
+      'Decision Intelligence Lab',
+      'Reports',
+      'Monitoring and Alerts',
+      'Data Source Management',
+      'AI Evaluation Centre',
+      'Settings'
+    ];
+
+    const state = {
+      user: null,
+      authMode: 'login',
+      authError: '',
+      workspaces: [],
+      wsId: Number(localStorage.getItem('mm_ws_id') || 0),
+      view: localStorage.getItem('mm_view') || 'Executive Overview',
+      loading: false,
+      error: '',
+      notice: '',
+      cache: {},
+      activeInvId: Number(localStorage.getItem('mm_inv_id') || 0),
+      pollTimer: null,
+      sseSource: null,
+      recordFilter: { q: '', kind: '', page: 1 },
+      productFilter: { q: '', brand: '' },
+      customerFilter: { q: '', sentiment: '', aspect: '' },
+      entityMatchResult: null,
+      graphFilter: { node_type: '', q: '', selected: null },
+      labQuery: ''
+    };
+
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts
+      });
+      if (res.status === 401 && !path.includes('/auth/')) {
+        state.user = null;
+        render();
+        throw new Error('Authentication required');
+      }
+      if (!res.ok) {
+        let msg = res.statusText;
+        try { const j = await res.json(); msg = j.detail || JSON.stringify(j); } catch {}
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    async function boot() {
+      try {
+        const me = await api('/api/v2/auth/me');
+        state.user = me.user;
+        await refreshWorkspaces();
+      } catch {
+        state.user = null;
+      }
+      render();
+    }
+
+    async function refreshWorkspaces() {
+      const res = await api('/api/v2/workspaces');
+      state.workspaces = res.workspaces || [];
+      if (!state.workspaces.find(w => w.id === state.wsId)) {
+        state.wsId = state.workspaces[0]?.id || 0;
+        localStorage.setItem('mm_ws_id', String(state.wsId));
+      }
+    }
+
+    function currentWs() {
+      return state.workspaces.find(w => w.id === state.wsId) || null;
+    }
+
+    async function loadViewData(force = false) {
+      if (!state.user) return;
+      const v = state.view;
+      const ws = state.wsId;
+      state.error = '';
+      if (!ws && !['Business Workspace', 'Settings', 'Data Source Management'].includes(v)) { render(); return; }
+      if (v === 'Business Workspace' && !ws) { render(); return; }
+      state.loading = true;
+      render();
+      try {
+        if (v === 'Executive Overview') state.cache.overview = await api(`/api/v2/workspaces/${ws}/overview`);
+        else if (v === 'Competitor Intelligence') state.cache.competitors = await api(`/api/v2/workspaces/${ws}/competitors`);
+        else if (v === 'Product Intelligence') {
+          const p = new URLSearchParams();
+          if (state.productFilter.q) p.set('q', state.productFilter.q);
+          if (state.productFilter.brand) p.set('brand', state.productFilter.brand);
+          state.cache.products = await api(`/api/v2/workspaces/${ws}/products?` + p.toString());
+        }
+        else if (v === 'Customer Intelligence') {
+          const p = new URLSearchParams();
+          if (state.customerFilter.q) p.set('q', state.customerFilter.q);
+          if (state.customerFilter.sentiment) p.set('sentiment_filter', state.customerFilter.sentiment);
+          if (state.customerFilter.aspect) p.set('aspect', state.customerFilter.aspect);
+          state.cache.customers = await api(`/api/v2/workspaces/${ws}/customers?` + p.toString());
+        }
+        else if (v === 'Market Trends') state.cache.trends = await api(`/api/v2/workspaces/${ws}/trends`);
+        else if (v === 'Market Opportunity Explorer') state.cache.opportunities = await api(`/api/v2/workspaces/${ws}/opportunities`);
+        else if (v === 'Autonomous Deep Research' || v === 'Agent Operations Centre' || v === 'Reports') {
+          state.cache.investigations = await api(`/api/v2/workspaces/${ws}/investigations`);
+          const list = state.cache.investigations.investigations || [];
+          if (!state.activeInvId && list[0]) state.activeInvId = list[0].id;
+          if (state.activeInvId) {
+            try { state.cache.activeInv = await api(`/api/v2/investigations/${state.activeInvId}`); } catch { state.cache.activeInv = list[0] || null; }
+          }
+          if (v === 'Agent Operations Centre') {
+            try { state.cache.runtime = await api('/api/v2/runtime/metrics'); } catch {}
+          }
+        }
+        else if (v === 'Market Knowledge Graph') {
+          const params = new URLSearchParams();
+          if (state.graphFilter.node_type) params.set('node_type', state.graphFilter.node_type);
+          if (state.graphFilter.q) params.set('q', state.graphFilter.q);
+          state.cache.graph = await api(`/api/v2/workspaces/${ws}/graph?` + params.toString());
+        }
+        else if (v === 'Decision Intelligence Lab') {
+          const params = new URLSearchParams();
+          if (state.labQuery) params.set('q', state.labQuery);
+          state.cache.lab = await api(`/api/v2/workspaces/${ws}/lab?` + params.toString());
+        }
+        else if (v === 'Monitoring and Alerts') {
+          state.cache.rules = await api(`/api/v2/workspaces/${ws}/monitoring/rules`);
+          state.cache.alerts = await api(`/api/v2/workspaces/${ws}/alerts`);
+        }
+        else if (v === 'Data Source Management') {
+          state.cache.connectors = await api('/api/v2/connectors');
+          if (ws) {
+            const p = new URLSearchParams({ page: state.recordFilter.page, page_size: 20 });
+            if (state.recordFilter.kind) p.set('kind', state.recordFilter.kind);
+            if (state.recordFilter.q) p.set('q', state.recordFilter.q);
+            state.cache.records = await api(`/api/v2/workspaces/${ws}/records?` + p.toString());
+          }
+        }
+        else if (v === 'AI Evaluation Centre') {
+          state.cache.evaluations = await api('/api/v2/evaluations');
+        }
+        else if (v === 'Settings') {
+          state.cache.credentials = await api('/api/v2/settings/credentials');
+          state.cache.system = await api('/api/v2/settings/system');
+        }
+      } catch (err) {
+        state.error = err.message;
+      } finally {
+        state.loading = false;
+        render();
+        managePolling();
+      }
+    }
+
+    function managePolling() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      if (state.sseSource) { state.sseSource.close(); state.sseSource = null; }
+      const inv = state.cache.activeInv;
+      if (inv && ['running', 'queued'].includes(inv.status) && ['Autonomous Deep Research', 'Agent Operations Centre'].includes(state.view)) {
+        if (window.EventSource) {
+          const es = new EventSource(`/api/v2/investigations/${inv.id}/stream`);
+          state.sseSource = es;
+          es.onmessage = async ev => {
+            try {
+              const fresh = JSON.parse(ev.data);
+              state.cache.activeInv = fresh;
+              if (!['running', 'queued'].includes(fresh.status)) {
+                es.close(); state.sseSource = null;
+                state.cache.investigations = await api(`/api/v2/workspaces/${state.wsId}/investigations`);
+              }
+              render();
+            } catch {}
+          };
+          es.onerror = () => {
+            es.close(); state.sseSource = null;
+            if (!state.pollTimer) {
+              state.pollTimer = setInterval(async () => {
+                try {
+                  const fresh = await api(`/api/v2/investigations/${inv.id}`);
+                  state.cache.activeInv = fresh;
+                  if (!['running', 'queued'].includes(fresh.status)) { clearInterval(state.pollTimer); state.pollTimer = null; }
+                  render();
+                } catch {}
+              }, 1200);
+            }
+          };
+        } else {
+          state.pollTimer = setInterval(async () => {
+            try {
+              const fresh = await api(`/api/v2/investigations/${inv.id}`);
+              state.cache.activeInv = fresh;
+              if (!['running', 'queued'].includes(fresh.status)) {
+                clearInterval(state.pollTimer); state.pollTimer = null;
+                state.cache.investigations = await api(`/api/v2/workspaces/${state.wsId}/investigations`);
+              }
+              render();
+            } catch {}
+          }, 1200);
+        }
+      }
+    }
+
+    function setView(v) {
+      state.view = v;
+      localStorage.setItem('mm_view', v);
+      loadViewData(true);
+    }
+
+    function renderAuth() {
+      return `
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <h1>MarketMind AI</h1>
+            <p class="muted">Autonomous Multi-Agent Competitive Intelligence Platform</p>
+            <div class="auth-tabs">
+              <button class="${state.authMode === 'login' ? 'active' : ''}" onclick="state.authMode='login';state.authError='';render()">Sign In</button>
+              <button class="${state.authMode === 'register' ? 'active' : ''}" onclick="state.authMode='register';state.authError='';render()">Create Account</button>
+            </div>
+            ${state.authError ? `<div class="banner error">${esc(state.authError)}</div>` : ''}
+            <form id="authForm">
+              ${state.authMode === 'register' ? `<div class="field"><label>Full Name</label><input name="name" required placeholder="Alex Rivera" /></div>` : ''}
+              <div class="field"><label>Work Email</label><input name="email" type="email" required placeholder="analyst@company.com" /></div>
+              <div class="field"><label>Password (min 8 chars)</label><input name="password" type="password" minlength="8" required /></div>
+              <button class="primary" style="width:100%;margin-top:6px">${state.authMode === 'login' ? 'Sign In' : 'Create Account'}</button>
+            </form>
+            <p class="muted" style="margin-top:14px">Workspaces and investigation histories are strictly isolated per authenticated account.</p>
+          </div>
+        </div>`;
+    }
+
+    function renderNoWorkspacePrompt() {
+      return `
+        <div class="card">
+          <h2>Create Your First Business Workspace</h2>
+          <p class="muted">Enter your company, product category, competitors, and target market to activate autonomous intelligence acquisition and multi-agent research.</p>
+          <button class="primary" onclick="setView('Business Workspace')">Configure Business Workspace</button>
+        </div>`;
+    }
+
+    function renderExecutiveOverview() {
+      const d = state.cache.overview;
+      if (!d) return '<p class="muted">Loading workspace overview...</p>';
+      const k = d.kpis;
+      return `
+        <div class="grid">
+          <div class="card"><span class="kpi">${k.total_records}</span><span class="muted">Verified &amp; Normalized Records</span></div>
+          <div class="card"><span class="kpi">${k.products}</span><span class="muted">Tracked Products &amp; Models</span></div>
+          <div class="card"><span class="kpi">${k.reviews_and_discussions}</span><span class="muted">Customer Reviews &amp; Discussions</span></div>
+          <div class="card"><span class="kpi">${k.investigations}</span><span class="muted">Autonomous Investigations</span></div>
+          <div class="card"><span class="kpi">${k.kg_nodes} / ${k.kg_edges}</span><span class="muted">Knowledge Graph Nodes / Edges</span></div>
+          <div class="card"><span class="kpi">${k.open_alerts}</span><span class="muted">Unacknowledged Alerts</span></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Hybrid AI Runtime &amp; Models</h3>
+            <p><span class="pill">Profile: ${esc(d.ai_runtime.profile || 'lightweight')}</span>
+               <span class="pill">LLM: ${esc(d.ai_runtime.llm_provider)}</span>
+               ${d.ai_runtime.llm_model ? `<span class="pill">${esc(d.ai_runtime.llm_model)}</span>` : ''}</p>
+            <p><span class="pill ${d.ai_runtime.embedding_loaded ? '' : 'warn'}">Embeddings: ${d.ai_runtime.embedding_loaded ? 'all-MiniLM-L6-v2 (lazy)' : 'BM25 fallback'}</span>
+               <span class="pill ${d.ai_runtime.sentiment_loaded ? '' : 'warn'}">Sentiment: ${d.ai_runtime.sentiment_loaded ? 'DistilBERT (lazy)' : 'NB/unavailable'}</span></p>
+            ${d.ai_runtime.memory ? `<p class="muted">Process RSS: <strong>${d.ai_runtime.memory.process_rss_mb ?? '—'} MB</strong> (Peak: ${d.ai_runtime.memory.process_peak_mb ?? '—'} MB) ${d.ai_runtime.memory.container_mem_pct != null ? `· Container: ${d.ai_runtime.memory.container_mem_mb}/${d.ai_runtime.memory.container_limit_mb} MB (${d.ai_runtime.memory.container_mem_pct}%)` : ''}</p>` : ''}
+            ${!d.ai_runtime.provider_status?.gemini_configured ? `<div class="banner info">No Gemini API key configured; using ${esc(d.ai_runtime.llm_provider)}. Add <code>GEMINI_API_KEY</code> or save a Gemini key in Settings for cloud inference.</div>` : ''}
+            <h3>Source Distribution</h3>
+            ${Object.entries(d.sources).length ? Object.entries(d.sources).map(([s, c]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>${esc(s)}</span><strong>${c}</strong></div>`).join('') : '<p class="muted">No records ingested yet. Open Data Source Management to sync sources.</p>'}
+          </div>
+          <div class="card">
+            <h3>Recent Investigations</h3>
+            ${(d.recent_investigations || []).length ? d.recent_investigations.map(i => `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+                <div><strong>#${i.id}</strong> <span class="pill">${esc(i.status)}</span> <span class="pill">${esc(i.trigger_type)}</span></div>
+                <div style="margin:4px 0">${esc(i.objective)}</div>
+                <div class="row-actions">
+                  <button onclick="state.activeInvId=${i.id};setView('Autonomous Deep Research')">Inspect</button>
+                  <a href="/api/v2/investigations/${i.id}/report">Download MD</a>
+                </div>
+              </div>`).join('') : '<p class="muted">No investigations executed yet.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function renderBusinessWorkspace() {
+      const ws = currentWs();
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h2>${ws ? 'Update Active Business Workspace' : 'Create Business Workspace'}</h2>
+            <form id="wsForm">
+              <div class="field"><label>Workspace Name</label><input name="name" required value="${esc(ws?.name || 'Wireless Earbuds India Intelligence')}" /></div>
+              <div class="field"><label>Company Name</label><input name="company_name" value="${esc(ws?.company_name || 'SonicPulse Audio')}" /></div>
+              <div class="field"><label>Company Website</label><input name="website" placeholder="https://example.com" value="${esc(ws?.website || '')}" /></div>
+              <div class="field"><label>Product Category</label><input name="product_category" required value="${esc(ws?.product_category || 'Wireless Earbuds & Headphones')}" /></div>
+              <div class="field"><label>Competitors (comma-separated)</label><input name="competitors" value="${esc((ws?.competitors || ['boAt', 'Noise', 'OnePlus', 'Samsung', 'Sony', 'Apple']).join(', '))}" /></div>
+              <div class="field"><label>Target Market &amp; Geography</label><input name="target_market" value="${esc(ws?.target_market || 'India')}" /></div>
+              <div class="field"><label>Monitored Products / Features (comma-separated)</label><input name="monitored_features" value="${esc((ws?.monitored_features || ['ANC', 'battery life', 'call quality', 'USB-C charging', 'comfort']).join(', '))}" /></div>
+              <div class="field"><label>Business Objectives</label><textarea name="business_objectives">${esc(ws?.business_objectives || 'Identify recurring customer complaints in budget wireless earbuds, compare competitor offerings, and uncover underserved demands.')}</textarea></div>
+              <div class="row-actions">
+                ${ws ? `<button type="submit" class="primary">Save Workspace Changes</button>` : ''}
+                <button type="button" class="${ws ? '' : 'primary'}" onclick="createNewWorkspace()">Create New Workspace</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Your Workspaces (${state.workspaces.length})</h2>
+            ${state.workspaces.length ? state.workspaces.map(w => `
+              <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;${w.id===state.wsId?'border-color:var(--accent);background:#f3faf6':''}">
+                <div class="row-actions" style="justify-content:space-between">
+                  <strong>${esc(w.name)}</strong>
+                  <button onclick="state.wsId=${w.id};localStorage.setItem('mm_ws_id','${w.id}');loadViewData(true)">${w.id===state.wsId?'Active':'Select'}</button>
+                </div>
+                <div class="muted">${esc(w.product_category)} · ${esc(w.target_market)} · Competitors: ${esc((w.competitors||[]).join(', '))}</div>
+              </div>`).join('') : '<p class="muted">No workspaces created yet.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function renderCompetitors() {
+      const d = state.cache.competitors;
+      if (!d) return '<p class="muted">Loading competitor intelligence...</p>';
+      return `
+        <div class="card">
+          <h3>Brand &amp; Competitor Matrix</h3>
+          <p class="muted">Historical catalog INR medians are explicitly separated from dated current announcements.</p>
+          <table>
+            <thead><tr><th>Brand</th><th>Products</th><th>Announcements</th><th>Reviews</th><th>Median Historical INR</th><th>Avg Rating</th><th>KG Relations</th></tr></thead>
+            <tbody>
+              ${(d.brands||[]).map(b => `
+                <tr>
+                  <td><strong>${esc(b.brand)}</strong></td>
+                  <td>${b.products}</td>
+                  <td>${b.announcements}</td>
+                  <td>${b.reviews}</td>
+                  <td>${b.median_historical_inr != null ? `<span class="pill hist">Historical</span> ₹${b.median_historical_inr}` : '—'}</td>
+                  <td>${b.avg_rating ?? '—'}</td>
+                  <td class="muted">${(b.kg_relations||[]).slice(0,2).map(r => `${esc(r.relation)} → ${esc(r.target)}`).join('<br>') || '—'}</td>
+                </tr>`).join('') || '<tr><td colspan="7" class="muted">No competitor records synced yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Recent Official Announcements &amp; News</h3>
+          ${(d.announcements||[]).map(a => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <span class="pill">${esc(a.source)}</span> <span class="muted">${esc(a.date || 'undated')}</span>
+              <div><strong><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></strong></div>
+              <div class="muted">${esc(a.text)}</div>
+            </div>`).join('') || '<p class="muted">No announcements collected yet.</p>'}
+        </div>`;
+    }
+
+    function renderProducts() {
+      const d = state.cache.products;
+      if (!d) return '<p class="muted">Loading product intelligence...</p>';
+      const em = state.entityMatchResult;
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Hybrid Entity Resolution Clusters (${d.entity_clusters.length} multi-alias groups)</h3>
+            <p class="muted">Resolved via RapidFuzz + SentenceTransformer embeddings with model-number conflict guard.</p>
+            ${(d.entity_clusters||[]).map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>${esc(c.canonical)}</strong> <span class="pill">${c.alias_count} aliases</span><div class="muted">${c.aliases.map(esc).join(' · ')}</div></div>`).join('') || '<p class="muted">No multi-alias duplicate product groups found in sample.</p>'}
+          </div>
+          <div class="card">
+            <h3>Interactive Entity Matcher (${d.total_products} products)</h3>
+            <form id="entityMatchForm">
+              <div class="field"><label>Product Name A</label><input name="left" required value="Samsung Galaxy Buds2 Pro" /></div>
+              <div class="field"><label>Product Name B</label><input name="right" required value="Samsung Galaxy Buds 2 Pro" /></div>
+              <button class="primary">Check Hybrid Similarity</button>
+            </form>
+            ${em ? `<div class="banner ${em.matched?'info':'error'}" style="margin-top:10px"><strong>${em.matched?'MATCHED':'NOT MATCHED'}</strong> · Score: <strong>${em.similarity}</strong> (${esc(em.method)}) · ${esc(em.reason)}</div>` : ''}
+          </div>
+        </div>
+        <div class="card">
+          <div class="row-actions" style="margin-bottom:10px">
+            <input style="width:240px" placeholder="Filter product title or specs..." value="${esc(state.productFilter.q)}" onchange="state.productFilter.q=this.value;loadViewData(true)" />
+            <select style="width:auto" onchange="state.productFilter.brand=this.value;loadViewData(true)">
+              <option value="">All Brands</option>
+              ${(d.available_brands||[]).map(b => `<option value="${esc(b)}" ${state.productFilter.brand===b?'selected':''}>${esc(b)}</option>`).join('')}
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>Product</th><th>Brand</th><th>Price</th><th>Rating</th><th>Source</th></tr></thead>
+            <tbody>
+              ${(d.products||[]).map(p => `
+                <tr>
+                  <td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></td>
+                  <td>${esc(p.brand || '—')}</td>
+                  <td>${p.price != null ? `${p.historical?'<span class="pill hist">Historical</span> ':''}${esc(p.currency||'')} ${p.price}` : '—'}</td>
+                  <td>${p.rating ?? '—'}</td>
+                  <td class="muted">${esc(p.source)}</td>
+                </tr>`).join('') || '<tr><td colspan="5" class="muted">No product records found.</td></tr>'}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderCustomers() {
+      const d = state.cache.customers;
+      if (!d) return '<p class="muted">Loading customer sentiment &amp; complaint clusters...</p>';
+      return `
+        <div class="grid">
+          <div class="card"><span class="kpi">${d.total_customer_records}</span><span class="muted">Customer Reviews &amp; Discussions</span></div>
+          ${Object.entries(d.sentiment_distribution||{}).map(([k,v]) => `<div class="card"><span class="kpi">${v}</span><span class="muted">Sentiment: ${esc(k)} (sampled ${d.sampled})</span></div>`).join('')}
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Aspect-Based Sentiment Breakdown</h3>
+            <table>
+              <thead><tr><th>Aspect</th><th>Negative</th><th>Positive</th></tr></thead>
+              <tbody>
+                ${Object.entries(d.aspect_breakdown||{}).map(([asp, counts]) => `
+                  <tr><td><strong>${esc(asp)}</strong></td><td><span class="pill danger">${counts.negative||0}</span></td><td><span class="pill">${counts.positive||0}</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No aspect mentions found.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>ML Customer Complaint Clusters</h3>
+            ${(d.complaint_clusters||[]).map(c => `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+                <strong>${esc(c.label)}</strong> <span class="pill warn">${c.count} items</span> <span class="muted">${esc(c.method)}</span>
+                <div class="muted">${(c.sample_excerpts||[]).slice(0,2).map(esc).join('<br>')}</div>
+              </div>`).join('') || '<p class="muted">No complaint clusters yet.</p>'}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Sampled Customer Excerpts &amp; Aspect Inference</h3>
+          <div class="row-actions" style="margin-bottom:10px">
+            <input style="width:220px" placeholder="Search reviews/comments..." value="${esc(state.customerFilter.q)}" onchange="state.customerFilter.q=this.value;loadViewData(true)" />
+            <select style="width:auto" onchange="state.customerFilter.sentiment=this.value;loadViewData(true)">
+              <option value="">All Sentiments</option>
+              <option value="negative" ${state.customerFilter.sentiment==='negative'?'selected':''}>Negative</option>
+              <option value="positive" ${state.customerFilter.sentiment==='positive'?'selected':''}>Positive</option>
+            </select>
+            <select style="width:auto" onchange="state.customerFilter.aspect=this.value;loadViewData(true)">
+              <option value="">All Aspects</option>
+              ${Object.keys(d.aspect_breakdown||{}).map(a => `<option value="${esc(a)}" ${state.customerFilter.aspect===a?'selected':''}>${esc(a)}</option>`).join('')}
+            </select>
+          </div>
+          ${(d.items||[]).slice(0, 15).map(it => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <span class="pill ${it.sentiment?.label==='negative'?'danger':''}">${esc(it.sentiment?.label||'unknown')} (${it.sentiment?.confidence ?? '—'})</span>
+              <span class="pill">${esc(it.source||'')}</span>
+              ${(it.aspects||[]).map(a => `<span class="pill ${a.label==='negative'?'warn':''}">${esc(a.aspect)}: ${esc(a.label)}</span>`).join('')}
+              <div style="margin:4px 0">${esc(it.text)}</div>
+              <a class="muted" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a>
+            </div>`).join('') || '<p class="muted">No matching excerpts.</p>'}
+        </div>`;
+    }
+
+    function renderTrends() {
+      const d = state.cache.trends;
+      if (!d) return '<p class="muted">Loading market trends...</p>';
+      const tt = d.temporal_trends || {};
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Temporal Trend Analysis</h3>
+            ${tt.status === 'measured' ? `
+              <p>Dated records: <strong>${tt.dated_records}</strong> (Undated excluded: ${tt.undated_excluded}) · Slope/month: <strong>${tt.volume_slope_per_month}</strong></p>
+              <table><thead><tr><th>Month</th><th>Volume</th><th>Positive</th><th>Negative</th></tr></thead>
+              <tbody>${tt.buckets.map(b => `<tr><td>${esc(b.period)}</td><td>${b.count}</td><td>${b.positive}</td><td>${b.negative}</td></tr>`).join('')}</tbody></table>
+            ` : `<p class="muted">${esc(tt.reason || 'Unavailable')}</p>`}
+          </div>
+          <div class="card">
+            <h3>Discovered Market Topics</h3>
+            ${(d.topics||[]).map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${esc(t.terms.join(', '))}</strong> <span class="pill">${t.count} records</span><div class="muted">${esc(t.method)}</div></div>`).join('') || '<p class="muted">No topics discovered yet.</p>'}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Open-Source &amp; Technology Signals (GitHub)</h3>
+          ${(d.technology_signals||[]).map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><a href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.title)}</strong></a> <span class="muted">${esc(r.date||'')}</span><div class="muted">${esc(r.text)}</div></div>`).join('') || '<p class="muted">No technology signals synced.</p>'}
+        </div>`;
+    }
+
+    function renderOpportunities() {
+      const d = state.cache.opportunities;
+      if (!d) return '<p class="muted">Loading market opportunities...</p>';
+      const fm = d.feature_matrix || [];
+      const feats = fm.length ? Array.from(new Set(fm.flatMap(b => Object.keys(b.features || {})))).slice(0, 6) : [];
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Knowledge Graph Market Gaps</h3>
+            ${(d.kg_gaps||[]).map(g => `
+              <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+                <strong>${esc(g.opportunity)}</strong> <span class="pill warn">${g.complaint_count} linked complaints</span>
+                <div class="muted">Evidence IDs: ${esc((g.evidence_ids||[]).slice(0,6).join(', '))}</div>
+              </div>`).join('') || '<p class="muted">Run sync or rebuild the Knowledge Graph to extract evidence-backed gaps.</p>'}
+          </div>
+          <div class="card">
+            <h3>Investigation Strategic Recommendations</h3>
+            ${(d.investigation_recommendations||[]).map(r => `
+              <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+                <span class="pill">${esc(r.role)}</span> <strong>${esc(r.action)}</strong>
+                <div class="muted">From #${r.investigation_id}: ${esc(r.objective)} · Evidence: ${esc((r.evidence_ids||[]).slice(0,5).join(', '))}</div>
+              </div>`).join('') || '<p class="muted">Complete an autonomous investigation to generate evidence-backed recommendations.</p>'}
+          </div>
+        </div>
+        ${fm.length && feats.length ? `
+          <div class="card">
+            <h3>Competitor Feature Gap Matrix (Evidence-Backed)</h3>
+            <table>
+              <thead><tr><th>Brand</th><th>Records</th>${feats.map(f => `<th>${esc(f)}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${fm.map(b => `<tr><td><strong>${esc(b.brand)}</strong></td><td>${b.total_records}</td>${feats.map(f => {
+                  const cell = (b.features||{})[f];
+                  return cell ? `<td><span class="pill">${cell.mentions}</span>${cell.negative?`<span class="pill danger">-${cell.negative}</span>`:''}</td>` : '<td class="muted">—</td>';
+                }).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : ''}`;
+    }
+
+    function renderLangGraphStages(inv) {
+      const stages = ['supervisor', 'market_discovery', 'specialists', 'evidence_verification', 'deep_research', 'strategy'];
+      const seen = new Set((inv?.trace || []).map(t => t.agent));
+      const completed = inv?.checkpoint?.completed_stage;
+      return `<div class="row-actions" style="margin:10px 0">${stages.map(s => {
+        const hit = seen.has(s) || (s === 'specialists' && (inv?.trace||[]).some(t => ['competitor_intelligence','product_intelligence','pricing_intelligence','customer_sentiment','trend_discovery','market_gap'].includes(t.agent))) || completed === s;
+        return `<span class="pill ${hit ? '' : 'warn'}">${hit ? '✓ ' : ''}${esc(s.replace('_',' '))}</span>`;
+      }).join(' → ')}</div>`;
+    }
+
+    function renderDeepResearch() {
+      const list = state.cache.investigations?.investigations || [];
+      const inv = state.cache.activeInv;
+      const verEvents = (inv?.trace||[]).filter(t => t.agent === 'evidence_verification');
+      const lastVer = verEvents[verEvents.length - 1];
+      return `
+        <div class="card">
+          <h2>Launch Open-Ended Autonomous Deep Research</h2>
+          <form id="invForm">
+            <div class="field">
+              <label>Natural-Language Business Objective (any unseen question)</label>
+              <textarea name="objective" required placeholder="Investigate the Indian budget wireless earbuds market. Identify recurring customer complaints, compare competitor product features and discover underserved customer requirements.">Investigate the Indian budget wireless earbuds market. Identify recurring customer complaints, compare competitor product features and discover underserved customer requirements.</textarea>
+            </div>
+            <div class="row-actions">
+              <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="live" checked style="width:auto" /> Enable live dynamic source acquisition</label>
+              <button class="primary" type="submit">Start Autonomous Investigation</button>
+              ${inv && ['running', 'queued'].includes(inv.status) ? `<button type="button" class="danger" onclick="cancelActiveInv(${inv.id})">Cancel Running Investigation</button>` : ''}
+            </div>
+          </form>
+        </div>
+        ${inv ? `
+          <div class="card">
+            <div class="row-actions" style="justify-content:space-between">
+              <h3>Investigation #${inv.id} — <span class="pill ${inv.status==='completed'?'':'warn'}">${esc(inv.status)}</span></h3>
+              <div class="row-actions">
+                <a href="/api/v2/investigations/${inv.id}/report">Download Markdown Report</a>
+                <a href="/api/v2/investigations/${inv.id}/report?format=json">Download JSON</a>
+              </div>
+            </div>
+            <p><strong>Objective:</strong> ${esc(inv.objective)}</p>
+            <p class="muted">Mode: <strong>${esc(inv.provider?.mode || 'pending')}</strong> · Model: <strong>${esc(inv.provider?.model || 'None')}</strong> · Round: ${inv.checkpoint?.round || 1} · Elapsed: ${inv.elapsed_ms} ms</p>
+            ${renderLangGraphStages(inv)}
+            ${lastVer ? `<div class="banner info"><strong>Evidence Verification Audit:</strong> Checked ${lastVer.checked} candidate passages · Verified ${lastVer.verified_unique} · Rejected ${lastVer.rejected} · Conflicts ${lastVer.conflicts} · Follow-up gaps: ${esc((lastVer.gaps||[]).join(', ') || 'none')}</div>` : ''}
+            <h4>Dynamic Supervisor Plan (${(inv.plan||[]).length} tasks)</h4>
+            <ul>${(inv.plan||[]).map(t => `<li><span class="pill">${esc(t.role)}</span> ${esc(t.question)}</li>`).join('')}</ul>
+            <h4>Strategic Recommendations (${(inv.recommendations||[]).length})</h4>
+            <ul>${(inv.recommendations||[]).map(r => `<li><span class="pill">${esc(r.role)}</span> ${esc(r.action)} <span class="muted">[${(r.evidence_ids||[]).slice(0,5).map(esc).join(', ')}]</span></li>`).join('')}</ul>
+            <h4>Verified Source Evidence (${(inv.findings||[]).length} citations)</h4>
+            <table>
+              <thead><tr><th>ID / Role</th><th>Source &amp; Date</th><th>Verified Quote &amp; URL</th></tr></thead>
+              <tbody>
+                ${(inv.findings||[]).map(f => `
+                  <tr>
+                    <td><strong>${esc(f.id)}</strong><br><span class="pill">${esc(f.role)}</span></td>
+                    <td>${esc(f.source)}<br><span class="muted">${esc(f.date || 'undated')}</span> ${f.provenance?.historical ? '<span class="pill hist">Historical</span>' : ''}</td>
+                    <td>“${esc(f.quote)}”<br><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url)}</a></td>
+                  </tr>`).join('') || '<tr><td colspan="3" class="muted">No verified findings yet (or still running).</td></tr>'}
+              </tbody>
+            </table>
+          </div>` : '<p class="muted">No investigation selected.</p>'}`;
+    }
+
+    function renderAgentOps() {
+      const list = state.cache.investigations?.investigations || [];
+      const inv = state.cache.activeInv;
+      const rt = state.cache.runtime;
+      return `
+        ${rt ? `
+          <div class="grid">
+            <div class="card"><span class="kpi">${rt.memory?.process_rss_mb ?? '—'} MB</span><span class="muted">Process RSS (Peak: ${rt.memory?.process_peak_mb ?? '—'} MB)</span></div>
+            <div class="card"><span class="kpi">${rt.memory?.container_mem_pct != null ? rt.memory.container_mem_pct + '%' : (rt.cpu?.avg_cpu_utilization_pct + '%')}</span><span class="muted">${rt.memory?.container_mem_pct != null ? `Container (${rt.memory.container_mem_mb}/${rt.memory.container_limit_mb} MB)` : 'Avg Process CPU'}</span></div>
+            <div class="card"><span class="kpi">${Object.keys(rt.loaded_models||{}).length}</span><span class="muted">Resident Local Models (${Object.keys(rt.loaded_models||{}).join(', ') || 'none'})</span></div>
+            <div class="card"><span class="kpi">${rt.investigation_queue?.running_ids?.length || 0} / ${rt.investigation_queue?.max_concurrent || 1}</span><span class="muted">Active / Max Concurrent (Queued: ${rt.investigation_queue?.queue_depth || 0})</span></div>
+          </div>
+          <div class="card">
+            <div class="row-actions" style="justify-content:space-between">
+              <div><strong>Profile:</strong> <span class="pill">${esc(rt.profile?.name)}</span> · <strong>LLM Median Latency:</strong> ${rt.inference_latencies?.llm?.median_ms ?? '—'} ms · <strong>Embedding Median:</strong> ${rt.inference_latencies?.embedding?.median_ms ?? '—'} ms · <strong>Investigation Median:</strong> ${rt.inference_latencies?.investigation?.median_ms ?? '—'} ms</div>
+              <button onclick="unloadModelsNow()">Unload Resident Local Models</button>
+            </div>
+          </div>` : ''}
+        <div class="grid-2">
+          <div class="card">
+            <h3>Investigation Runs</h3>
+            ${list.map(i => `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+                <div><strong>#${i.id}</strong> <span class="pill">${esc(i.status)}</span> ${esc(i.objective.slice(0,70))}</div>
+                <button onclick="state.activeInvId=${i.id};loadViewData(true)">View Trace</button>
+              </div>`).join('') || '<p class="muted">No runs recorded yet.</p>'}
+          </div>
+          <div class="card">
+            <h3>Live Agent Execution Trace ${inv ? `(#${inv.id} · ${esc(inv.status)})` : ''}</h3>
+            <p class="muted">Every node checkpoint and tool invocation is recorded with actual measured elapsed_ms.</p>
+            <table>
+              <thead><tr><th>Agent</th><th>Tool</th><th>Elapsed</th><th>Details</th></tr></thead>
+              <tbody>
+                ${(inv?.trace||[]).map(t => `
+                  <tr>
+                    <td><span class="pill">${esc(t.agent)}</span></td>
+                    <td><code>${esc(t.tool)}</code></td>
+                    <td>${t.elapsed_ms} ms</td>
+                    <td class="muted">${esc(JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k]) => !['agent','tool','time','elapsed_ms'].includes(k)))))}</td>
+                  </tr>`).join('') || '<tr><td colspan="4" class="muted">No trace events yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderKnowledgeGraph() {
+      const g = state.cache.graph;
+      if (!g) return '<p class="muted">Loading knowledge graph...</p>';
+      const nodes = g.nodes || [];
+      const edges = g.edges || [];
+      // Deterministic circular/layered layout in SVG
+      const W = 900, H = 440;
+      const pos = {};
+      nodes.forEach((n, idx) => {
+        const angle = (2 * Math.PI * idx) / Math.max(1, nodes.length);
+        const r = 130 + ((idx % 3) * 42);
+        pos[n.id] = { x: W / 2 + r * Math.cos(angle), y: H / 2 + r * Math.sin(angle) };
+      });
+      const colors = { Company:'#10261f', Competitor:'#b45309', Brand:'#0f766e', Product:'#2563eb', Feature:'#4f46e5', Complaint:'#dc2626', Opportunity:'#15803d', Trend:'#7c3aed', Demand:'#be185d' };
+      const sel = state.graphFilter.selected;
+      return `
+        <div class="card">
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+            <div><strong>Knowledge Graph:</strong> ${g.total_nodes} nodes, ${g.total_edges} evidence-backed edges</div>
+            <div class="row-actions">
+              <select style="width:auto" onchange="state.graphFilter.node_type=this.value;loadViewData(true)">
+                <option value="">All Node Types</option>
+                ${Object.keys(g.type_counts||{}).map(t => `<option value="${esc(t)}" ${state.graphFilter.node_type===t?'selected':''}>${esc(t)} (${g.type_counts[t]})</option>`).join('')}
+              </select>
+              <input style="width:180px" placeholder="Filter entity..." value="${esc(state.graphFilter.q)}" onchange="state.graphFilter.q=this.value;loadViewData(true)" />
+              <button onclick="rebuildKG()">Rebuild Graph</button>
+            </div>
+          </div>
+          <svg class="kg-canvas" viewBox="0 0 ${W} ${H}">
+            ${edges.slice(0, 140).map(e => {
+              const a = pos[e.source], b = pos[e.target];
+              if (!a || !b) return '';
+              return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#cbd5e1" stroke-width="1.2" />`;
+            }).join('')}
+            ${nodes.map(n => {
+              const p = pos[n.id];
+              const col = colors[n.node_type] || '#334155';
+              return `<g style="cursor:pointer" onclick="selectKGNode('${esc(n.id)}')">
+                <circle cx="${p.x}" cy="${p.y}" r="${Math.min(16, 6 + n.degree)}" fill="${col}" stroke="#fff" stroke-width="1.5" />
+                <text x="${p.x + 10}" y="${p.y + 4}" font-size="10" fill="#1e293b" pointer-events="none">${esc(n.label.slice(0,26))}</text>
+              </g>`;
+            }).join('')}
+          </svg>
+          ${sel ? `<div class="banner info" style="margin-top:12px"><strong>${esc(sel.node_type)}: ${esc(sel.label)}</strong><br>Evidence IDs: ${esc((sel.evidence_ids||[]).join(', '))}</div>` : '<p class="muted" style="margin-top:8px">Click any node to inspect its backing evidence IDs.</p>'}
+        </div>`;
+    }
+
+    function renderDecisionLab() {
+      const d = state.cache.lab;
+      if (!d) return '<p class="muted">Loading Decision Intelligence Lab...</p>';
+      return `
+        <div class="card">
+          <h3>Hybrid Agentic RAG Search Sandbox</h3>
+          <form id="labSearchForm" class="row-actions">
+            <input name="q" style="flex:1" value="${esc(state.labQuery)}" placeholder="Search products, complaints, ANC, battery, pricing..." />
+            <button class="primary">Run Hybrid RAG</button>
+          </form>
+          ${d.rag_search ? `
+            <p class="muted" style="margin-top:8px">Method: <strong>${esc(d.rag_search.method)}</strong> · Subqueries: ${(d.rag_search.subqueries||[]).map(esc).join(' | ')}</p>
+            ${(d.rag_search.results||[]).map(r => `<div style="padding:7px 0;border-bottom:1px solid var(--border)"><strong>${esc(r.title)}</strong> <span class="pill">${r.score}</span> <span class="muted">${esc(r.source)}</span><div class="muted">${esc(String(r.text||'').slice(0,220))}</div></div>`).join('')}
+          ` : ''}
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Price Anomaly Detection (IQR + Modified Z-Score)</h3>
+            ${(d.price_anomalies||[]).map(a => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>${esc(a.title.slice(0,55))}</strong> <span class="pill warn">${a.currency} ${a.price} (median ${a.cohort_median}, Z=${a.modified_z})</span> <span class="pill hist">${esc(a.price_status)}</span></div>`).join('') || '<p class="muted">No price anomalies detected.</p>'}
+          </div>
+          <div class="card">
+            <h3>Statistical Correlations (Pearson &amp; Spearman)</h3>
+            ${(d.correlations||[]).map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${esc(c.pair)}</strong> (${esc(c.currency)}, ${esc(c.geography)}, n=${c.sample_size})<br>Pearson r = <strong>${c.pearson_r}</strong> (p=${c.pearson_p}) · Spearman ρ = <strong>${c.spearman_rho}</strong> (p=${c.spearman_p})<div class="muted">${esc(c.caveat)}</div></div>`).join('') || '<p class="muted">Need >=5 comparable priced products with ratings.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function renderReports() {
+      const list = state.cache.investigations?.investigations || [];
+      return `
+        <div class="card">
+          <h3>Persisted Investigation Reports</h3>
+          ${list.map(i => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div class="row-actions" style="justify-content:space-between">
+                <div><strong>Report #${i.id}</strong> <span class="pill">${esc(i.status)}</span> <span class="muted">${esc(i.created_at)}</span></div>
+                <div class="row-actions">
+                  <a href="/api/v2/investigations/${i.id}/report">Download Markdown</a>
+                  <a href="/api/v2/investigations/${i.id}/report?format=json">Download JSON</a>
+                </div>
+              </div>
+              <div style="margin:4px 0">${esc(i.objective)}</div>
+              <details><summary>Preview Markdown Report</summary><pre class="code">${esc(i.report_markdown || '')}</pre></details>
+            </div>`).join('') || '<p class="muted">No reports saved yet.</p>'}
+        </div>`;
+    }
+
+    function renderMonitoring() {
+      const rules = state.cache.rules?.rules || [];
+      const alerts = state.cache.alerts?.alerts || [];
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Configure Monitoring Rule</h3>
+            <form id="ruleForm">
+              <div class="field"><label>Rule Name</label><input name="name" required value="Battery &amp; ANC Complaint Monitor" /></div>
+              <div class="field"><label>Rule Type</label>
+                <select name="rule_type">
+                  <option value="emerging_complaint">Emerging Complaint Spike</option>
+                  <option value="sentiment_shift">Negative Sentiment Shift (%)</option>
+                  <option value="new_announcement">New Competitor Announcement</option>
+                  <option value="price_change">Observed Price Change (%)</option>
+                  <option value="topic_spike">Topic Frequency Surge</option>
+                </select>
+              </div>
+              <div class="field"><label>Threshold / Min Count</label><input name="threshold" type="number" value="2" min="1" max="1000" /></div>
+              <div class="field"><label>Target Aspect (optional)</label><input name="aspect" placeholder="battery, isolation, comfort" /></div>
+              <div class="row-actions">
+                <button class="primary" type="submit">Save Monitoring Rule</button>
+                <button type="button" onclick="runSweep()">Evaluate Rules Now</button>
+                <button type="button" onclick="triggerControlledTest()">Trigger Controlled Test Event</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Configured Rules (${rules.length})</h3>
+            ${rules.map(r => `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+                <div><strong>${esc(r.name)}</strong> <span class="pill">${esc(r.rule_type)}</span><div class="muted">${esc(JSON.stringify(r.config))}</div></div>
+                <button class="danger" onclick="deleteRule(${r.id})">Delete</button>
+              </div>`).join('') || '<p class="muted">No monitoring rules configured.</p>'}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Monitoring Alerts &amp; Triggered Investigations (${alerts.length})</h3>
+          ${alerts.map(a => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div>
+                <span class="pill ${a.is_test_event ? 'warn' : 'danger'}">${a.is_test_event ? 'CONTROLLED TEST EVENT' : 'MARKET EVENT'}</span>
+                <strong>${esc(a.title)}</strong>
+              </div>
+              <p style="margin:4px 0">${esc(a.message)}</p>
+              <div class="row-actions">
+                ${a.investigation_id ? `<button onclick="state.activeInvId=${a.investigation_id};setView('Autonomous Deep Research')">Open Investigation #${a.investigation_id}</button>` : ''}
+                ${!a.acknowledged ? `<button onclick="ackAlert(${a.id})">Acknowledge</button>` : '<span class="muted">Acknowledged</span>'}
+              </div>
+            </div>`).join('') || '<p class="muted">No alerts triggered yet.</p>'}
+        </div>`;
+    }
+
+    function renderDataSources() {
+      const conns = state.cache.connectors?.connectors || [];
+      const recs = state.cache.records;
+      return `
+        <div class="card">
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+            <h3>Registered Market Data Connectors</h3>
+            <div class="row-actions">
+              <button class="primary" onclick="syncWorkspace(true)">Sync Workspace Corpus (Cached + Live)</button>
+              <button onclick="syncWorkspace(false)">Force Live Refresh All</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Connector</th><th>Status</th><th>Freshness</th><th>Records</th><th>Source Restrictions</th></tr></thead>
+            <tbody>
+              ${conns.map(c => `
+                <tr>
+                  <td><strong>${esc(c.label || c.source)}</strong><br><a href="${esc(c.url)}" target="_blank" rel="noopener" class="muted">${esc(c.url.slice(0,55))}</a></td>
+                  <td><span class="pill ${c.ok ? '' : (c.ok===false?'danger':'warn')}">${c.ok ? 'OK' : (c.ok===false ? 'ERROR' : 'PENDING')}</span></td>
+                  <td>${esc(c.freshness || 'unknown')}</td>
+                  <td>${c.count || 0}</td>
+                  <td class="muted">${esc(c.restrictions || '')}${c.error ? `<br><span style="color:var(--danger)">${esc(c.error)}</span>`:''}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Dynamic Market Discovery Search (HN + GitHub + Open Feeds)</h3>
+          <form id="dynSearchForm" class="row-actions">
+            <input name="dynamic_query" style="flex:2" required placeholder="e.g. wireless earbuds battery OR Nothing Ear" />
+            <button class="primary">Discover &amp; Ingest Live</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Safe Public URL / RSS Feed Ingestion (SSRF Protected)</h3>
+          <form id="urlForm" class="row-actions">
+            <input name="url" style="flex:2" type="url" required placeholder="https://example.com/news/feed.xml" />
+            <input name="source_name" style="flex:1" placeholder="Optional source label" />
+            <button class="primary">Ingest URL</button>
+          </form>
+        </div>
+        ${recs ? `
+          <div class="card">
+            <h3>Workspace Records (${recs.total})</h3>
+            <div class="row-actions" style="margin-bottom:10px">
+              <input style="width:240px" placeholder="Search records..." value="${esc(state.recordFilter.q)}" onchange="state.recordFilter.q=this.value;state.recordFilter.page=1;loadViewData(true)" />
+              <select style="width:auto" onchange="state.recordFilter.kind=this.value;state.recordFilter.page=1;loadViewData(true)">
+                <option value="">All Kinds</option>
+                ${['product','review','discussion','announcement','news','technology'].map(k => `<option value="${k}" ${state.recordFilter.kind===k?'selected':''}>${k}</option>`).join('')}
+              </select>
+              <button ${state.recordFilter.page<=1?'disabled':''} onclick="state.recordFilter.page=Math.max(1,state.recordFilter.page-1);loadViewData(true)">Prev</button>
+              <span class="muted">Page ${state.recordFilter.page}</span>
+              <button ${(state.recordFilter.page*20)>=recs.total?'disabled':''} onclick="state.recordFilter.page+=1;loadViewData(true)">Next</button>
+            </div>
+            <table>
+              <thead><tr><th>Title</th><th>Kind</th><th>Source</th><th>Date</th></tr></thead>
+              <tbody>
+                ${(recs.records||[]).map(r => `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></td><td><span class="pill">${esc(r.kind)}</span> ${r.historical?'<span class="pill hist">Historical</span>':''}</td><td class="muted">${esc(r.source)}</td><td class="muted">${esc(r.date||'undated')}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : ''}`;
+    }
+
+    function renderEvaluation() {
+      const runs = state.cache.evaluations?.runs || [];
+      const latest = runs[0]?.metrics;
+      return `
+        <div class="card">
+          <div class="row-actions" style="justify-content:space-between">
+            <div><h3>Research-Grade Comparative Benchmarks</h3><p class="muted">Runs actual experiments on UCI Sentiment, Amazon India ASIN retrieval, Entity Resolution F1, and all 6 Agent Architectures.</p></div>
+            <button class="primary" onclick="runEvaluationSuite()">Run Full Benchmark Suite</button>
+          </div>
+        </div>
+        ${latest ? `
+          <div class="grid">
+            <div class="card"><span class="kpi">${latest.ml_benchmarks?.summary_f1?.sentiment_macro_f1 ?? 'N/A'}</span><span class="muted">Sentiment Macro F1 (UCI Holdout)</span></div>
+            <div class="card"><span class="kpi">${latest.ml_benchmarks?.summary_f1?.entity_resolution_f1 ?? 'N/A'}</span><span class="muted">Entity Resolution F1</span></div>
+            <div class="card"><span class="kpi">${latest.ml_benchmarks?.retrieval?.recall_at_10 ?? 'N/A'}</span><span class="muted">Retrieval Recall@10 (MRR: ${latest.ml_benchmarks?.retrieval?.mrr_at_10 ?? 'N/A'})</span></div>
+          </div>
+          <div class="card">
+            <h3>6-Architecture Comparative Evaluation</h3>
+            <table>
+              <thead><tr><th>Architecture</th><th>Status</th><th>Task Comp.</th><th>Citation Acc.</th><th>Coverage</th><th>Unsupported</th><th>Tool OK</th><th>Latency</th><th>Tokens</th><th>Cost</th></tr></thead>
+              <tbody>
+                ${(latest.architecture_comparison||[]).map(a => `
+                  <tr>
+                    <td><strong>${esc(a.architecture)}</strong><br><span class="muted">${esc(a.model || a.mode || '')}</span></td>
+                    <td><span class="pill ${a.status==='measured'?'':'warn'}">${esc(a.status)}</span></td>
+                    <td>${a.task_completion ?? '—'}</td>
+                    <td>${a.citation_correctness ?? '—'}</td>
+                    <td>${a.evidence_coverage ?? '—'}</td>
+                    <td>${a.unsupported_claims ?? '—'}</td>
+                    <td>${a.tool_execution_success ?? '—'}</td>
+                    <td>${a.latency_ms != null ? a.latency_ms + ' ms' : '—'}</td>
+                    <td>${a.total_tokens ?? '—'}</td>
+                    <td>${a.estimated_cost_usd != null ? '$' + a.estimated_cost_usd : '—'}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : '<div class="card"><p class="muted">No evaluation runs recorded yet. Click "Run Full Benchmark Suite" above to execute real benchmarks.</p></div>'}`;
+    }
+
+    function renderSettings() {
+      const creds = state.cache.credentials?.credentials || [];
+      const sys = state.cache.system || {};
+      const activeProfile = sys.profile?.name || 'lightweight';
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Execution Profile &amp; Hybrid Cloud-Local Policy</h3>
+            <p class="muted">Lightweight (default) prioritizes Gemini/cloud LLM, enforces single-model residency with lazy unloading, and limits concurrent investigations to 1 for 8 GB laptops / 3.67 GiB Docker.</p>
+            <form id="profileForm" class="row-actions" style="margin-bottom:14px">
+              <select name="profile" style="width:auto">
+                <option value="lightweight" ${activeProfile==='lightweight'?'selected':''}>Lightweight (8 GB Laptop / Default)</option>
+                <option value="advanced" ${activeProfile==='advanced'?'selected':''}>Advanced (High RAM / Concurrent)</option>
+              </select>
+              <button class="primary">Apply Execution Profile</button>
+            </form>
+            <h3>Encrypted API Credential Vault</h3>
+            <p class="muted">Gemini API is preferred when configured (via Settings below or <code>GEMINI_API_KEY</code> env var). Keys are encrypted at rest and never returned in plaintext.</p>
+            <form id="credForm">
+              <div class="field"><label>Provider</label><select name="provider"><option value="gemini">Google Gemini (Preferred)</option><option value="openai">OpenAI / Compatible API Key</option><option value="openai_base_url">OpenAI-Compatible Base URL</option><option value="youtube">YouTube Data API</option></select></div>
+              <div class="field"><label>Label</label><input name="label" value="Workspace Key" /></div>
+              <div class="field"><label>API Key / Value</label><input name="api_key" type="password" required minlength="6" /></div>
+              <button class="primary">Encrypt &amp; Save Credential</button>
+            </form>
+            <hr style="margin:14px 0;border:0;border-top:1px solid var(--border)" />
+            ${creds.map(c => `<div style="display:flex;justify-content:space-between;padding:6px 0"><span><strong>${esc(c.provider)}</strong> (${esc(c.masked_value)})</span><button class="danger" onclick="deleteCred('${esc(c.provider)}')">Remove</button></div>`).join('') || '<p class="muted">No external API keys stored in vault; checking env vars / Ollama / offline lazy Qwen2.5 fallback.</p>'}
+          </div>
+          <div class="card">
+            <h3>Active Runtime Telemetry &amp; Persistence</h3>
+            <pre class="code">${esc(JSON.stringify(sys, null, 2))}</pre>
+          </div>
+        </div>`;
+    }
+
+    function renderBody() {
+      if (!state.wsId && !['Business Workspace', 'Settings', 'Data Source Management'].includes(state.view)) {
+        return renderNoWorkspacePrompt();
+      }
+      switch (state.view) {
+        case 'Executive Overview': return renderExecutiveOverview();
+        case 'Business Workspace': return renderBusinessWorkspace();
+        case 'Competitor Intelligence': return renderCompetitors();
+        case 'Product Intelligence': return renderProducts();
+        case 'Customer Intelligence': return renderCustomers();
+        case 'Market Trends': return renderTrends();
+        case 'Market Opportunity Explorer': return renderOpportunities();
+        case 'Autonomous Deep Research': return renderDeepResearch();
+        case 'Agent Operations Centre': return renderAgentOps();
+        case 'Market Knowledge Graph': return renderKnowledgeGraph();
+        case 'Decision Intelligence Lab': return renderDecisionLab();
+        case 'Reports': return renderReports();
+        case 'Monitoring and Alerts': return renderMonitoring();
+        case 'Data Source Management': return renderDataSources();
+        case 'AI Evaluation Centre': return renderEvaluation();
+        case 'Settings': return renderSettings();
+        default: return '<p>Unknown view</p>';
+      }
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      if (!state.user) {
+        root.innerHTML = renderAuth();
+        document.getElementById('authForm').onsubmit = async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try {
+            const path = state.authMode === 'login' ? '/api/v2/auth/login' : '/api/v2/auth/register';
+            const res = await api(path, { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+            state.user = res.user;
+            state.authError = '';
+            await refreshWorkspaces();
+            await loadViewData(true);
+          } catch (err) {
+            state.authError = err.message;
+            render();
+          }
+        };
+        return;
+      }
+
+      const ws = currentWs();
+      root.innerHTML = `
+        <div class="shell">
+          <aside>
+            <div class="brand"><strong>MarketMind AI</strong><small>Enterprise Intelligence</small></div>
+            ${NAV.map(n => `<button class="nav-btn ${state.view === n ? 'active' : ''}" onclick="setView('${esc(n)}')">${esc(n)}</button>`).join('')}
+            <div class="side-footer">
+              <a href="/oil" target="_blank">Oil Benchmark Demo (Optional)</a>
+              <a href="/sample" target="_blank">Legacy Sample Demo (Fictional)</a>
+            </div>
+          </aside>
+          <div class="main-col">
+            <header class="topbar">
+              <div class="ws-bar">
+                <strong>${esc(state.view)}</strong>
+                <select onchange="state.wsId=Number(this.value);localStorage.setItem('mm_ws_id',this.value);loadViewData(true)">
+                  ${state.workspaces.length ? state.workspaces.map(w => `<option value="${w.id}" ${w.id===state.wsId?'selected':''}>${esc(w.name)} (${esc(w.target_market)})</option>`).join('') : '<option value="0">No workspace</option>'}
+                </select>
+                ${ws ? `<span class="pill">${esc(ws.product_category)}</span>` : ''}
+              </div>
+              <div class="row-actions">
+                <span class="muted">${esc(state.user.email)}</span>
+                <button onclick="logoutUser()">Sign Out</button>
+              </div>
+            </header>
+            <main class="view">
+              ${state.error ? `<div class="banner error">${esc(state.error)}</div>` : ''}
+              ${state.notice ? `<div class="banner info">${esc(state.notice)}</div>` : ''}
+              ${state.loading ? '<p class="muted">Loading real-time intelligence...</p>' : ''}
+              ${renderBody()}
+            </main>
+          </div>
+        </div>`;
+
+      bindHandlers();
+    }
+
+    function bindHandlers() {
+      const wsForm = document.getElementById('wsForm');
+      if (wsForm) wsForm.onsubmit = async e => {
+        e.preventDefault();
+        const body = readWsForm(wsForm);
+        await api(`/api/v2/workspaces/${state.wsId}`, { method: 'PUT', body: JSON.stringify(body) });
+        state.notice = 'Workspace updated.';
+        await refreshWorkspaces();
+        render();
+      };
+      const invForm = document.getElementById('invForm');
+      if (invForm) invForm.onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(invForm);
+        const res = await api(`/api/v2/workspaces/${state.wsId}/investigations`, {
+          method: 'POST',
+          body: JSON.stringify({ objective: fd.get('objective'), enable_live_acquisition: fd.get('live') === 'on', max_rounds: 2, async_run: true })
+        });
+        state.activeInvId = res.investigation_id;
+        localStorage.setItem('mm_inv_id', String(res.investigation_id));
+        state.notice = `Autonomous investigation #${res.investigation_id} launched.`;
+        await loadViewData(true);
+      };
+      const ruleForm = document.getElementById('ruleForm');
+      if (ruleForm) ruleForm.onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(ruleForm);
+        await api(`/api/v2/workspaces/${state.wsId}/monitoring/rules`, {
+          method: 'POST',
+          body: JSON.stringify({ name: fd.get('name'), rule_type: fd.get('rule_type'), threshold: Number(fd.get('threshold')), aspect: fd.get('aspect') || '' })
+        });
+        state.notice = 'Monitoring rule saved.';
+        await loadViewData(true);
+      };
+      const urlForm = document.getElementById('urlForm');
+      if (urlForm) urlForm.onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(urlForm);
+        state.loading = true; render();
+        try {
+          const r = await api(`/api/v2/workspaces/${state.wsId}/ingest-url`, { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+          state.notice = `Ingested ${r.ingested} record(s) from URL (SHA-256: ${r.sha256.slice(0,12)}...).`;
+          await loadViewData(true);
+        } catch (err) { state.error = err.message; state.loading = false; render(); }
+      };
+      const labSearchForm = document.getElementById('labSearchForm');
+      if (labSearchForm) labSearchForm.onsubmit = e => {
+        e.preventDefault();
+        state.labQuery = new FormData(labSearchForm).get('q') || '';
+        loadViewData(true);
+      };
+      const credForm = document.getElementById('credForm');
+      if (credForm) credForm.onsubmit = async e => {
+        e.preventDefault();
+        await api('/api/v2/settings/credentials', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(credForm))) });
+        state.notice = 'Credential encrypted and stored.';
+        await loadViewData(true);
+      };
+      const profileForm = document.getElementById('profileForm');
+      if (profileForm) profileForm.onsubmit = async e => {
+        e.preventDefault();
+        const r = await api('/api/v2/settings/profile', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(profileForm))) });
+        state.notice = `Switched execution profile to ${r.profile.name}.`;
+        await loadViewData(true);
+      };
+      const entityMatchForm = document.getElementById('entityMatchForm');
+      if (entityMatchForm) entityMatchForm.onsubmit = async e => {
+        e.preventDefault();
+        state.entityMatchResult = await api('/api/v2/entity-match', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(entityMatchForm))) });
+        render();
+      };
+      const dynSearchForm = document.getElementById('dynSearchForm');
+      if (dynSearchForm) dynSearchForm.onsubmit = async e => {
+        e.preventDefault();
+        state.loading = true; render();
+        try {
+          const q = new FormData(dynSearchForm).get('dynamic_query');
+          const res = await api(`/api/v2/workspaces/${state.wsId}/sync`, { method: 'POST', body: JSON.stringify({ dynamic_query: q, sources: [], use_cached_local: true }) });
+          state.notice = `Dynamic search "${q}" complete: ${res.total_workspace_records} total workspace records.`;
+          await loadViewData(true);
+        } catch (err) { state.error = err.message; state.loading = false; render(); }
+      };
+    }
+
+    function readWsForm(form) {
+      const fd = new FormData(form);
+      return {
+        name: fd.get('name'),
+        company_name: fd.get('company_name'),
+        website: fd.get('website'),
+        product_category: fd.get('product_category'),
+        competitors: String(fd.get('competitors') || '').split(',').map(s => s.trim()).filter(Boolean),
+        target_market: fd.get('target_market'),
+        monitored_features: String(fd.get('monitored_features') || '').split(',').map(s => s.trim()).filter(Boolean),
+        business_objectives: fd.get('business_objectives')
+      };
+    }
+
+    async function createNewWorkspace() {
+      const wsForm = document.getElementById('wsForm');
+      const body = readWsForm(wsForm);
+      const res = await api('/api/v2/workspaces', { method: 'POST', body: JSON.stringify(body) });
+      state.wsId = res.workspace.id;
+      localStorage.setItem('mm_ws_id', String(state.wsId));
+      state.notice = `Created workspace "${res.workspace.name}".`;
+      await refreshWorkspaces();
+      setView('Executive Overview');
+    }
+
+    async function syncWorkspace(useCached) {
+      if (!state.wsId) return;
+      state.loading = true; state.error = ''; render();
+      try {
+        const res = await api(`/api/v2/workspaces/${state.wsId}/sync`, { method: 'POST', body: JSON.stringify({ use_cached_local: useCached }) });
+        state.notice = `Synced workspace: ${res.total_workspace_records} records, KG ${res.kg.nodes} nodes / ${res.kg.edges} edges, RAG ${res.rag.indexed} indexed.`;
+        await loadViewData(true);
+      } catch (err) { state.error = err.message; state.loading = false; render(); }
+    }
+
+    async function cancelActiveInv(id) {
+      await api(`/api/v2/investigations/${id}/cancel`, { method: 'POST', body: '{}' });
+      await loadViewData(true);
+    }
+
+    async function rebuildKG() {
+      await api(`/api/v2/workspaces/${state.wsId}/graph/rebuild`, { method: 'POST', body: '{}' });
+      await loadViewData(true);
+    }
+
+    function selectKGNode(id) {
+      state.graphFilter.selected = (state.cache.graph?.nodes || []).find(n => n.id === id) || null;
+      render();
+    }
+
+    async function runSweep() {
+      const r = await api(`/api/v2/workspaces/${state.wsId}/monitoring/sweep`, { method: 'POST', body: '{}' });
+      state.notice = `Checked ${r.checked_rules} rules; triggered ${r.triggered.length} investigation(s).`;
+      await loadViewData(true);
+    }
+
+    async function triggerControlledTest() {
+      state.loading = true; render();
+      try {
+        const r = await api(`/api/v2/workspaces/${state.wsId}/monitoring/test-event`, { method: 'POST', body: JSON.stringify({}) });
+        state.notice = `Controlled test event triggered investigation #${r.investigation_id} and alert #${r.alert_id}.`;
+        await loadViewData(true);
+      } catch (err) { state.error = err.message; state.loading = false; render(); }
+    }
+
+    async function deleteRule(id) { await api(`/api/v2/monitoring/rules/${id}`, { method: 'DELETE' }); await loadViewData(true); }
+    async function ackAlert(id) { await api(`/api/v2/alerts/${id}/ack`, { method: 'POST', body: '{}' }); await loadViewData(true); }
+    async function runEvaluationSuite() {
+      state.loading = true; state.error = ''; render();
+      try {
+        await api(`/api/v2/workspaces/${state.wsId}/evaluations/run`, { method: 'POST', body: '{}' });
+        state.notice = 'Benchmark evaluation suite completed.';
+        await loadViewData(true);
+      } catch (err) { state.error = err.message; state.loading = false; render(); }
+    }
+    async function unloadModelsNow() { const r = await api('/api/v2/runtime/unload-models', { method: 'POST', body: '{}' }); state.notice = `Unloaded: ${(r.unloaded||[]).join(', ') || 'none'}. RSS: ${r.memory?.process_rss_mb} MB.`; await loadViewData(true); }
+    async function deleteCred(p) { await api(`/api/v2/settings/credentials/${p}`, { method: 'DELETE' }); await loadViewData(true); }
+    async function logoutUser() { await api('/api/v2/auth/logout', { method: 'POST', body: '{}' }); state.user = null; render(); }
+
+    boot();
+  </script>
+</body>
+</html>

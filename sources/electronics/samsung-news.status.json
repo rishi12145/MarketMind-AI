@@ -1,0 +1,12 @@
+{
+ "source": "samsung-news",
+ "label": "Samsung Global Newsroom (Galaxy Buds RSS)",
+ "url": "https://news.samsung.com/global/tag/galaxy-buds/feed",
+ "attempted_at": "2026-12-12T23:30:23.041896+00:00",
+ "last_success": "2026-12-12T23:30:23.041896+00:00",
+ "restrictions": "Official manufacturer RSS feed. Statements reflect publisher claims; rate-limited to standard RSS polling.",
+ "ok": true,
+ "count": 18,
+ "sha256": "65f735c91683e0c84cdba3a2de4bc197027c184926e270ba5fb2fa50ef872bcd",
+ "freshness": "fresh"
+}

@@ -1,0 +1,1 @@
+{"version":"0.2.0","configurations":[{"name":"MarketMind AI","type":"debugpy","request":"launch","module":"uvicorn","args":["backend.main:app","--port","8765"],"python":"${workspaceFolder}/.venv/Scripts/python.exe","console":"integratedTerminal"}]}

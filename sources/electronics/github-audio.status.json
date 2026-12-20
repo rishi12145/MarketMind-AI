@@ -1,0 +1,12 @@
+{
+ "source": "github-audio",
+ "label": "GitHub Audio & Companion App Repositories",
+ "url": "https://api.github.com/search/repositories?q=earbuds+OR+%22bluetooth+audio%22+OR+%22noise+cancellation%22&sort=updated&per_page=30",
+ "attempted_at": "2026-12-12T23:30:29.874877+00:00",
+ "last_success": "2026-12-12T23:30:29.874877+00:00",
+ "restrictions": "Public GitHub REST search API (unauthenticated 10 req/min limit). Reflects open-source tooling/firmware signals.",
+ "ok": true,
+ "count": 30,
+ "sha256": "5faeba7784bb8687d4e40dc46c5efa7640a425c39b66057e0ee02830746ff2bb",
+ "freshness": "fresh"
+}

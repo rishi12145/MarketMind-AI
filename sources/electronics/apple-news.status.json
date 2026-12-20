@@ -1,0 +1,12 @@
+{
+ "source": "apple-news",
+ "label": "Apple Newsroom (Audio / AirPods RSS)",
+ "url": "https://www.apple.com/newsroom/rss-feed.rss",
+ "attempted_at": "2026-12-12T23:31:46.431789+00:00",
+ "last_success": "2026-12-12T23:31:46.431789+00:00",
+ "restrictions": "Official manufacturer Atom RSS feed filtered for AirPods/Beats/audio releases.",
+ "ok": true,
+ "count": 20,
+ "sha256": "4731dfbe3809d955bfe1d2cc82b90e6a108ffc570d8735c0c0bf982ab057272d",
+ "freshness": "fresh"
+}

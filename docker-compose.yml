@@ -1,0 +1,22 @@
+services:
+  marketmind:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      MARKET_DB: /data/marketmind.sqlite3
+      MARKET_V2_DB: /data/marketmind_v2.sqlite3
+      MARKET_RESEARCH_DB: /data/research.sqlite3
+      MARKET_QDRANT_DIR: /data/qdrant
+      MARKET_ML_CACHE: /data/ml_cache
+      MARKET_SECRET_KEY_FILE: /data/marketmind_secret.key
+      MARKET_PROFILE: ${MARKET_PROFILE:-lightweight}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    volumes:
+      - market-data:/data
+      - ./.models:/app/.models:ro
+volumes:
+  market-data:

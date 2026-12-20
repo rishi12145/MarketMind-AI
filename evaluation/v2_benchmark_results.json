@@ -1,0 +1,212 @@
+{
+  "run_at": "2026-12-13T00:57:58.144313+00:00",
+  "workspace_id": 1,
+  "record_count": 695,
+  "objective": "Investigate the wireless earbuds market: identify recurring customer complaints, compare competitor product features, and discover pricing or underserved customer opportunities.",
+  "ml_benchmarks": {
+    "sentiment": {
+      "status": "measured",
+      "dataset": "UCI Sentiment Labelled Sentences (Amazon subset)",
+      "train_size": 790,
+      "test_size": 197,
+      "majority_baseline": {
+        "macro_f1": 0.3345,
+        "accuracy": 0.5025,
+        "confusion": {
+          "columns": [
+            "negative",
+            "positive",
+            "abstain"
+          ],
+          "negative": [
+            99,
+            0,
+            0
+          ],
+          "positive": [
+            98,
+            0,
+            0
+          ]
+        },
+        "median_inference_ms": 0.0764
+      },
+      "multinomial_nb": {
+        "macro_f1": 0.8057,
+        "accuracy": 0.802,
+        "confusion": {
+          "columns": [
+            "negative",
+            "positive",
+            "abstain"
+          ],
+          "negative": [
+            75,
+            22,
+            2
+          ],
+          "positive": [
+            15,
+            83,
+            0
+          ]
+        },
+        "median_inference_ms": 0.0325
+      },
+      "transformer_distilbert": {
+        "macro_f1": 0.9492,
+        "accuracy": 0.9492,
+        "confusion": {
+          "columns": [
+            "negative",
+            "positive",
+            "abstain"
+          ],
+          "negative": [
+            93,
+            6,
+            0
+          ],
+          "positive": [
+            4,
+            94,
+            0
+          ]
+        },
+        "median_inference_ms": 85.5889
+      }
+    },
+    "entity_resolution": {
+      "status": "measured",
+      "pairs": 12,
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1": 0.6,
+      "accuracy": 0.6667,
+      "median_latency_ms": 24.577,
+      "method": "RapidFuzz + SentenceTransformer"
+    },
+    "retrieval": {
+      "status": "measured",
+      "product_count": 85,
+      "query_count": 40,
+      "unpaired": 0,
+      "recall_at_1": 0.35,
+      "recall_at_10": 0.5,
+      "mrr_at_10": 0.40625,
+      "median_latency_ms": 127.11454999953276,
+      "reference": "shared original ASIN",
+      "scope": "Historical catalog. Review text may mention brand or model. Measures known-item retrieval only."
+    },
+    "summary_f1": {
+      "sentiment_macro_f1": 0.9492,
+      "entity_resolution_f1": 0.6
+    }
+  },
+  "architecture_comparison": [
+    {
+      "architecture": "single_llm",
+      "status": "measured",
+      "model": "Qwen2.5-0.5B-Instruct/7ae55760",
+      "provider": "local_hf_cpu",
+      "task_completion": 1.0,
+      "citation_correctness": 0.0,
+      "evidence_coverage": 0.0,
+      "unsupported_claims": 1,
+      "tool_execution_success": null,
+      "latency_ms": 43808.53,
+      "prompt_tokens": 63,
+      "completion_tokens": 96,
+      "total_tokens": 159,
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "architecture": "single_llm_rag",
+      "status": "measured",
+      "model": "Qwen2.5-0.5B-Instruct/7ae55760",
+      "provider": "local_hf_cpu",
+      "task_completion": 1.0,
+      "citation_correctness": 1.0,
+      "evidence_coverage": 0.5,
+      "unsupported_claims": 0,
+      "tool_execution_success": 1.0,
+      "latency_ms": 41726.65,
+      "prompt_tokens": 651,
+      "completion_tokens": 96,
+      "total_tokens": 747,
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "architecture": "fixed_multi_agent",
+      "status": "measured",
+      "mode": "deterministic",
+      "model": null,
+      "rounds_executed": 1,
+      "task_completion": 1.0,
+      "citation_correctness": 1.0,
+      "evidence_coverage": 1.0,
+      "unsupported_claims": 0,
+      "verified_findings": 30,
+      "tool_execution_success": 1.0,
+      "latency_ms": 7069.79,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "architecture": "dynamic_multi_agent",
+      "status": "measured",
+      "mode": "local_hf_cpu",
+      "model": "Qwen2.5-0.5B-Instruct/7ae55760",
+      "rounds_executed": 1,
+      "task_completion": 1.0,
+      "citation_correctness": 1.0,
+      "evidence_coverage": 1.0,
+      "unsupported_claims": 0,
+      "verified_findings": 18,
+      "tool_execution_success": 1.0,
+      "latency_ms": 62669.24,
+      "prompt_tokens": 1384,
+      "completion_tokens": 102,
+      "total_tokens": 1486,
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "architecture": "dynamic_multi_agent_verification",
+      "status": "measured",
+      "mode": "local_hf_cpu",
+      "model": "Qwen2.5-0.5B-Instruct/7ae55760",
+      "rounds_executed": 1,
+      "task_completion": 1.0,
+      "citation_correctness": 1.0,
+      "evidence_coverage": 1.0,
+      "unsupported_claims": 0,
+      "verified_findings": 18,
+      "tool_execution_success": 1.0,
+      "latency_ms": 66684.43,
+      "prompt_tokens": 1384,
+      "completion_tokens": 102,
+      "total_tokens": 1486,
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "architecture": "dynamic_multi_agent_iterative",
+      "status": "measured",
+      "mode": "local_hf_cpu",
+      "model": "Qwen2.5-0.5B-Instruct/7ae55760",
+      "rounds_executed": 1,
+      "task_completion": 1.0,
+      "citation_correctness": 1.0,
+      "evidence_coverage": 1.0,
+      "unsupported_claims": 0,
+      "verified_findings": 18,
+      "tool_execution_success": 1.0,
+      "latency_ms": 57404.69,
+      "prompt_tokens": 1384,
+      "completion_tokens": 102,
+      "total_tokens": 1486,
+      "estimated_cost_usd": 0.0
+    }
+  ]
+}

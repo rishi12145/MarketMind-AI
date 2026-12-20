@@ -1,0 +1,12 @@
+{
+ "source": "soundguys-news",
+ "label": "SoundGuys Audio Reviews & News (RSS)",
+ "url": "https://www.soundguys.com/feed/",
+ "attempted_at": "2026-12-12T23:31:45.742473+00:00",
+ "last_success": "2026-12-12T23:31:45.742473+00:00",
+ "restrictions": "Public editorial RSS feed covering headphones, wireless earbuds, ANC, and Bluetooth audio.",
+ "ok": true,
+ "count": 10,
+ "sha256": "fb1135e49d63992c47bbcc4e3f5f2daf306041d6bf54332df3ce90b605bebd29",
+ "freshness": "fresh"
+}
