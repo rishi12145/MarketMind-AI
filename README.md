@@ -1,49 +1,73 @@
 # MarketMind AI
 
-Autonomous, multi-agent competitive market intelligence platform powered by a **lightweight hybrid cloud-local Agentic AI architecture** (LangGraph, Gemini/OpenAI/Ollama priority + lazy offline `Qwen2.5-0.5B-Instruct` fallback, Qdrant + BM25 hybrid RAG, NetworkX Knowledge Graph, SentenceTransformer/DistilBERT ML models, event-driven monitoring, and workspace-isolated SQLite persistence).
+MarketMind AI helps you answer market research questions and check the evidence behind the answers. For example, you can ask **“What do buyers of budget wireless earbuds complain about most?”** Instead of reading every review yourself, you can start with a report, then follow its citations back to the records it used.
 
-Designed to run smoothly inside Docker Desktop on **8 GB RAM laptops** (`~3.67 GiB` container limit) via the default `lightweight` execution profile (`unload_models_after_use`, mutual-exclusion local model loading, SQLite embedding/sentiment caches, and sequential investigation queuing), with an `advanced` profile option for higher-RAM hosts.
+The included research catalog focuses on consumer electronics. Some records are historical: they can help you compare products or spot recurring complaints, but they do **not** establish today's prices or market share.
 
-## Quick Start (Docker — Recommended)
+## Run it with Docker
 
-```powershell
-# Optional: enable preferred cloud Gemini LLM inference
-$env:GEMINI_API_KEY="your-gemini-api-key"
+You need Docker Desktop (or Docker Engine with Compose) and an internet connection for the first build. No API key is needed to open the app.
 
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
+1. [Download the project ZIP](https://github.com/rishi12145/MarketMind-AI/archive/refs/heads/main.zip) and extract it, or clone the repository.
+2. Open a terminal in the folder containing `docker-compose.yml`. Start Docker, then run:
+
+   ```sh
+   docker compose up --build -d
+   ```
+
+3. Open [MarketMind AI](http://127.0.0.1:8765/) in your browser. Choose **Create Account** and follow the workspace setup.
+
+The first build downloads the app's dependencies and can take several minutes. If the page does not open, run `docker compose ps` to check the service and `docker compose logs --tail=50` to see startup errors. To stop the app, use `docker compose down`. Your workspace data stays in the Docker volume.
+
+## Try your first investigation
+
+1. Open the investigation form and enter: **“Which battery-life complaints recur in the wireless earbud records? Cite examples and tell me where the evidence is thin.”**
+2. Uncheck **Enable live dynamic source acquisition** to start with the existing catalog. Leave it checked when you want the app to try fetching new records.
+3. Select **Start Autonomous Investigation**. When the report is ready, open a citation and compare the finding with its source. A few complaints can illustrate a problem; they do not tell you how common it is across all buyers.
+
+### Which dashboard should I use?
+
+| Open | What you'll find |
+| --- | --- |
+| [Research workspace](http://127.0.0.1:8765/) | The main app for investigations, source records, and reports. Start here. |
+| [Oil dashboard](http://127.0.0.1:8765/oil) | A separate example for Brent and WTI crude oil data. |
+| [Sample dashboard](http://127.0.0.1:8765/sample) | A **fictional** protein supplement scenario for exploring the interface. It is not research evidence. |
+| [Interactive API docs](http://127.0.0.1:8765/docs) | A developer reference for the running server. |
+
+## Choose how to run the AI models
+
+**Cloud:** For model-assisted investigations, open **Settings** and save a Gemini or OpenAI API key in your user vault. Alternatively, set `GEMINI_API_KEY` or `OPENAI_API_KEY` in your shell before starting Docker. Keep real keys out of the repository.
+
+**Local:** Model weights are not included in the download. To install the local search, sentiment, and Qwen language models for Docker, run the following from the project folder after building the image. This one-time download needs internet access; the files remain on your machine.
+
+```sh
+docker compose run --rm --volume "./.models:/app/.models" marketmind python -m evaluation.setup_models
+docker compose restart
 ```
 
-Open `http://127.0.0.1:8765/` for the 16-view MarketMind AI Enterprise Platform.
+Local language generation can be slow on a CPU. The default `lightweight` profile is intended for lower-memory laptops. See [known limitations](./KNOWN_LIMITATIONS.md) for measured timings and data coverage.
 
-- Optional Brent & WTI commodity intelligence demo: `http://127.0.0.1:8765/oil`
-- Legacy fictional protein supplement sample workspace: `http://127.0.0.1:8765/sample`
-- OpenAPI specification: `http://127.0.0.1:8765/docs`
-- Runtime hardware & latency telemetry: `GET /api/v2/runtime/metrics`
+## Run without Docker (Windows)
 
-## Configuring Cloud LLM Providers (Gemini Preferred)
-
-MarketMind AI prioritizes cloud LLMs for fast, high-capacity agent reasoning while keeping local RAM under 1 GB:
-1. **Environment variables** (before `docker compose up -d` or in `.env`):
-   - `GEMINI_API_KEY` (preferred provider; defaults to `gemini-2.5-flash`)
-   - `OPENAI_API_KEY` (plus optional `OPENAI_BASE_URL` and `MARKET_OPENAI_MODEL`)
-   - `OLLAMA_HOST` / `MARKET_OLLAMA_MODEL` (for local Ollama server)
-   - `MARKET_EXECUTION_PROFILE` (`lightweight` default, or `advanced`)
-2. **In-App Settings UI**: Sign in -> open **Settings** -> save encrypted `gemini` / `openai` API credentials in your user vault and switch execution profiles dynamically.
-
-## Quick Start (Local Python `.venv`)
+Install Python 3.13, then run these commands in PowerShell from the project folder:
 
 ```powershell
+py -3.13 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m backend.catalog
-.\.venv\Scripts\python -m evaluation.setup_models
 .\.venv\Scripts\python -m uvicorn backend.main:app --port 8765
 ```
 
-## Tests & Benchmarks
+Open the same [local app](http://127.0.0.1:8765/). To download local models for this setup, use `.\.venv\Scripts\python -m evaluation.setup_models`. To refresh the electronics catalog, use `.\.venv\Scripts\python -m backend.catalog`.
 
-- Baseline unit tests: `.\.venv\Scripts\python -m unittest test_marketmind.py test_market_graph.py test_market_ml.py sources/electronics/test_catalog.py`
-- V2 full-stack & runtime tests: `.\.venv\Scripts\python -m pytest -v test_v2_platform.py`
-- Containerized Playwright E2E acceptance test (with `docker compose restart`): `python test_docker_e2e.py`
-- Comparative & hardware benchmarks: [BENCHMARK_RESULTS.md](file:///c:/Users/ASUS/OneDrive/Documents/Agentic%20project/BENCHMARK_RESULTS.md), [TEST_RESULTS.md](file:///c:/Users/ASUS/OneDrive/Documents/Agentic%20project/TEST_RESULTS.md), [evaluation/v2_benchmark_results.json](file:///c:/Users/ASUS/OneDrive/Documents/Agentic%20project/evaluation/v2_benchmark_results.json)
+## For contributors
+
+The [backend](./backend/) runs the API and research workflow. The [frontend](./frontend/) contains the browser interface. Start with the [data source registry](./DATA_SOURCE_REGISTRY.md) to understand the evidence, or the [architecture decisions](./ARCHITECTURE_DECISIONS.md) to understand the implementation.
+
+With the Python environment above, run the baseline and platform tests:
+
+```powershell
+.\.venv\Scripts\python -m unittest test_marketmind.py test_market_graph.py test_market_ml.py sources/electronics/test_catalog.py
+.\.venv\Scripts\python -m pytest -v test_v2_platform.py
+```
+
+For recorded outcomes rather than setup instructions, see [test results](./TEST_RESULTS.md) and [benchmarks](./BENCHMARK_RESULTS.md).
