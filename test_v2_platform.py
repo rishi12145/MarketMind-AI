@@ -179,7 +179,23 @@ class EndToEndAPITests(unittest.TestCase):
             self.assertGreater(sync_data["kg"]["edges"], 20)
             self.assertEqual(sync_data["rag"]["backend"], "qdrant")
 
-            # 6. Test Knowledge Graph & Hybrid RAG endpoints
+            # 6. Test Overview Market Snapshot, Record Detail, Pagination, KG & Hybrid RAG
+            ov_data = client_a.get(f"/api/v2/workspaces/{ws_id}/overview").json()
+            self.assertGreater(len(ov_data["market_snapshot"]["top_brands"]), 0)
+            self.assertGreater(len(ov_data["market_snapshot"]["top_products"]), 0)
+
+            prod_page = client_a.get(f"/api/v2/workspaces/{ws_id}/products?sort=rating_desc&page=1&page_size=10").json()
+            self.assertEqual(len(prod_page["products"]), 10)
+            sample_rec_id = prod_page["products"][0]["id"]
+            rec_detail = client_a.get(f"/api/v2/workspaces/{ws_id}/records/{sample_rec_id}").json()
+            self.assertEqual(rec_detail["record"]["id"], sample_rec_id)
+            self.assertEqual(client_b.get(f"/api/v2/workspaces/{ws_id}/records/{sample_rec_id}").status_code, 403)
+
+            comp_data = client_a.get(f"/api/v2/workspaces/{ws_id}/competitors").json()
+            self.assertTrue(len(comp_data["brands"][0]["products_list"]) > 0 or len(comp_data["brands"][0]["announcements_list"]) > 0)
+            cust_page = client_a.get(f"/api/v2/workspaces/{ws_id}/customers?page=1&page_size=10").json()
+            self.assertGreater(len(cust_page["items"]), 0)
+
             graph_data = client_a.get(f"/api/v2/workspaces/{ws_id}/graph").json()
             self.assertGreater(graph_data["total_nodes"], 20)
             lab_data = client_a.get(f"/api/v2/workspaces/{ws_id}/lab?q=battery+complaints+and+anc").json()

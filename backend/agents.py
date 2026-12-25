@@ -336,7 +336,7 @@ def run_autonomous_investigation(
         return {"discovery": discovery_info, "acquisition_log": acq_logs}
 
     # 3. Parallel Specialized Agents
-    def _run_specialist(task: dict[str, str]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    def _retrieve_specialist(task: dict[str, str]) -> dict[str, Any]:
         started = time.perf_counter()
         role = task["role"]
         question = task["question"]
@@ -356,7 +356,6 @@ def run_autonomous_investigation(
             decompose=True,
         )
         hits = rag_res["results"]
-        # Fallback without geography/kind filter if strict filter returned < 2 hits
         if len(hits) < 2:
             rag_res = rag.hybrid_search(workspace_id, question, corpus, kinds=kinds, limit=6, decompose=True)
             hits = rag_res["results"]
@@ -384,13 +383,35 @@ def run_autonomous_investigation(
                     "provenance": provenance,
                 })
 
-        extra_analysis: dict[str, Any] = {}
         hit_records = [catalog_map[c["id"]] for c in cands if c["id"] in catalog_map]
-
+        extra_analysis: dict[str, Any] = {}
+        # Run embedding-based entity resolution during the RAG phase while embedding model is warm
         if role == "product_intelligence" and hit_records:
             check_tool_permission(role, "entity_resolution")
             extra_analysis["entity_clusters"] = resolve_entities([r.get("title", "") for r in hit_records])[:5]
-        elif role == "competitor_intelligence":
+
+        return {
+            "role": role,
+            "started": started,
+            "cands": cands,
+            "hit_records": hit_records,
+            "extra_analysis": extra_analysis,
+            "ev_meta": {
+                "agent": role,
+                "tool": "rag_search",
+                "subqueries": rag_res.get("subqueries", []),
+                "method": rag_res.get("method"),
+                "searched": rag_res.get("total_candidates", 0),
+                "returned": len(cands),
+            },
+        }
+
+    def _analyze_specialist(item: dict[str, Any]) -> None:
+        role = item["role"]
+        hit_records = item["hit_records"]
+        extra_analysis = item["extra_analysis"]
+        corpus = list(catalog_map.values())
+        if role == "competitor_intelligence":
             check_tool_permission(role, "kg_neighbors")
             comps = [str(c.get("name") if isinstance(c, dict) else c) for c in (workspace.get("competitors") or [])]
             nbrs = []
@@ -414,31 +435,22 @@ def run_autonomous_investigation(
             check_tool_permission(role, "kg_find_gaps")
             extra_analysis["kg_gaps"] = kg.find_market_gaps(workspace_id)[:5]
 
-        ev_meta = {
-            "agent": role,
-            "tool": "rag_search",
-            "started": started,
-            "subqueries": rag_res.get("subqueries", []),
-            "method": rag_res.get("method"),
-            "searched": rag_res.get("total_candidates", 0),
-            "returned": len(cands),
-        }
-        return ev_meta, cands, extra_analysis
-
     def specialists_node(state: AgentState) -> dict[str, Any]:
         candidates = list(state.get("candidates", []))
         spec_out = dict(state.get("specialist_outputs", {}))
         workers = 1 if runtime.get_profile_config().get("mutual_exclusion") else 3
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for ev_meta, cands, extra in pool.map(_run_specialist, state["tasks"]):
-                check_budget_and_cancel()
-                started = ev_meta.pop("started")
-                agent = ev_meta.pop("agent")
-                tool = ev_meta.pop("tool")
-                emit(agent, tool, started, **ev_meta)
-                candidates.extend(cands)
-                if extra:
-                    spec_out[agent] = extra
+            retrieved = list(pool.map(_retrieve_specialist, state["tasks"]))
+        for item in retrieved:
+            check_budget_and_cancel()
+            _analyze_specialist(item)
+            ev_meta = item["ev_meta"]
+            agent = ev_meta.pop("agent")
+            tool = ev_meta.pop("tool")
+            emit(agent, tool, item["started"], **ev_meta)
+            candidates.extend(item["cands"])
+            if item["extra_analysis"]:
+                spec_out[agent] = item["extra_analysis"]
         return {"candidates": candidates, "specialist_outputs": spec_out}
 
     # 4. Evidence Verification Agent

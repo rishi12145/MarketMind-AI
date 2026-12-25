@@ -347,7 +347,8 @@ def sentiment(text: str) -> dict[str, Any]:
     return {"label": "unknown", "confidence": None, "method": "model unavailable"}
 
 
-def aspect_sentiments(text: str) -> list[dict[str, Any]]:
+def extract_aspect_clauses(text: str) -> list[tuple[str, str]]:
+    """Split text into aspect-matched clauses without running model inference."""
     clauses = re.split(r"(?<=[.!?])\s+|[;\n]+|\s+\b(?:but|however|though|although)\b\s+", str(text or ""), flags=re.I)
     matched_clauses: list[tuple[str, str]] = []
     for clause in clauses:
@@ -357,6 +358,11 @@ def aspect_sentiments(text: str) -> list[dict[str, Any]]:
         for aspect, terms in ASPECTS.items():
             if any(re.search(r"\b" + re.escape(term) + r"\b", clause, re.I) for term in terms):
                 matched_clauses.append((aspect, clause[:400]))
+    return matched_clauses
+
+
+def aspect_sentiments(text: str) -> list[dict[str, Any]]:
+    matched_clauses = extract_aspect_clauses(text)
     if matched_clauses:
         warm_sentiment_cache([c for _, c in matched_clauses])
     return [dict(aspect=asp, excerpt=cl, **sentiment(cl)) for asp, cl in matched_clauses]

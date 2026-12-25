@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-label="MarketMind AI Animated Technology Stack and System Flow Diagram">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06120E"/>
+      <stop offset="55%" stop-color="#0B1F1A"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1E3A2F" stroke-width="0.65"/>
+    </pattern>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="470" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="470" rx="16" fill="url(#grid)" opacity="0.45"/>
+  <rect x="1.5" y="1.5" width="1197" height="467" rx="15" fill="none" stroke="#1E4D3B" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="38" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#F8FAFC">MarketMind AI — Animated Tech Stack &amp; Data-Flow Architecture</text>
+  <text x="36" y="58" font-family="Consolas, monospace" font-size="11.5" fill="#6EE7B7">END-TO-END REQUEST, INGESTION, HYBRID RAG, ML INFERENCE, LANGGRAPH &amp; PERSISTENCE DIAGRAM</text>
+
+  <!-- Connection Paths (drawn underneath boxes) -->
+  <!-- Row 1: UI -> FastAPI -> Connectors -->
+  <path id="p1" d="M 300 130 L 388 130" stroke="#10B981" stroke-width="2.2" fill="none" marker-end="url(#arrowGreen)"/>
+  <path id="p2" d="M 730 130 L 820 130" stroke="#10B981" stroke-width="2.2" fill="none" marker-end="url(#arrowGreen)"/>
+  <!-- Down to Row 2 -->
+  <path id="p3" d="M 990 182 L 990 218 L 600 218 L 600 242" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#arrowCyan)"/>
+  <path id="p4" d="M 560 182 L 560 242" stroke="#10B981" stroke-width="2" fill="none" marker-end="url(#arrowGreen)"/>
+  <!-- Row 2 horizontal: RAG <-> ML <-> LangGraph -->
+  <path id="p5" d="M 360 296 L 424 296" stroke="#38BDF8" stroke-width="2.2" fill="none" marker-end="url(#arrowCyan)"/>
+  <path id="p6" d="M 756 296 L 820 296" stroke="#38BDF8" stroke-width="2.2" fill="none" marker-end="url(#arrowCyan)"/>
+  <!-- Feedback Loop LangGraph -> RAG -->
+  <path id="pLoop" d="M 990 348 C 990 384, 198 384, 198 350" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#arrowAmber)"/>
+  <!-- Down to Row 3 Persistence -->
+  <path id="p7" d="M 198 348 L 198 394" stroke="#10B981" stroke-width="2" fill="none" marker-end="url(#arrowGreen)"/>
+  <path id="p8" d="M 590 348 L 590 394" stroke="#10B981" stroke-width="2" fill="none" marker-end="url(#arrowGreen)"/>
+  <path id="p9" d="M 990 348 L 990 394" stroke="#10B981" stroke-width="2" fill="none" marker-end="url(#arrowGreen)"/>
+
+  <!-- Animated Signal Packets -->
+  <circle r="4.5" fill="#BEF264"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+  <circle r="4.5" fill="#BEF264"><animateMotion dur="1.4s" begin="0.4s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+  <circle r="4" fill="#38BDF8"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+  <circle r="4" fill="#BEF264"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+  <circle r="4.5" fill="#38BDF8"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle>
+  <circle r="4.5" fill="#38BDF8"><animateMotion dur="1.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#p6"/></animateMotion></circle>
+  <circle r="4" fill="#F59E0B"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#pLoop"/></animateMotion></circle>
+  <circle r="3.5" fill="#BEF264"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#p8"/></animateMotion></circle>
+
+  <!-- ROW 1: PRESENTATION, GATEWAY & DATA ACQUISITION -->
+  <!-- Box 1: Frontend -->
+  <g transform="translate(36, 80)">
+    <rect width="264" height="102" rx="11" fill="#0B231C" stroke="#10B981" stroke-width="1.5"/>
+    <circle cx="18" cy="20" r="4" fill="#BEF264"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
+    <text x="30" y="24" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#BEF264">FRONTEND · 16-VIEW SAAS</text>
+    <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">HTML5 / CSS3 / Vanilla JS</text>
+    <text x="16" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#CBD5E1">SSE Live Stream · SVG Graphs</text>
+    <text x="16" y="86" font-family="Consolas, monospace" font-size="10.5" fill="#6EE7B7">Detail Drawer · /oil · /sample</text>
+  </g>
+
+  <!-- Box 2: FastAPI & Security -->
+  <g transform="translate(388, 80)">
+    <rect width="342" height="102" rx="11" fill="#0F1F2E" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="18" cy="20" r="4" fill="#38BDF8"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle>
+    <text x="30" y="24" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#7DD3FC">API GATEWAY &amp; SECURITY</text>
+    <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Python 3.13 · FastAPI · Uvicorn · Pydantic</text>
+    <text x="16" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#CBD5E1">PBKDF2-SHA256 · itsdangerous HttpOnly</text>
+    <text x="16" y="86" font-family="Consolas, monospace" font-size="10.5" fill="#7DD3FC">SSRF DNS Guard · Prompt Injection Filter</text>
+  </g>
+
+  <!-- Box 3: Market Connectors -->
+  <g transform="translate(820, 80)">
+    <rect width="344" height="102" rx="11" fill="#17162E" stroke="#818CF8" stroke-width="1.5"/>
+    <circle cx="18" cy="20" r="4" fill="#818CF8"><animate attributeName="opacity" values="1;0.3;1" dur="2.0s" repeatCount="indefinite"/></circle>
+    <text x="30" y="24" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#C7D2FE">DATA ACQUISITION · HTTPX</text>
+    <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">10 Connectors + Live Search + URL</text>
+    <text x="16" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#CBD5E1">AutoEq · Amazon India · UCI · HN · GitHub</text>
+    <text x="16" y="86" font-family="Consolas, monospace" font-size="10.5" fill="#C7D2FE">Samsung / Apple / SoundGuys RSS · SHA-256</text>
+  </g>
+
+  <!-- ROW 2: HYBRID RAG, ML PIPELINE & LANGGRAPH AGENTS -->
+  <!-- Box 4: Hybrid RAG -->
+  <g transform="translate(36, 242)">
+    <rect width="324" height="106" rx="11" fill="#0F1F2E" stroke="#06B6D4" stroke-width="1.5"/>
+    <circle cx="18" cy="20" r="4" fill="#06B6D4"><animate attributeName="opacity" values="1;0.3;1" dur="1.7s" repeatCount="indefinite"/></circle>
+    <text x="30" y="24" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#67E8F9">AGENTIC HYBRID RAG · QDRANT</text>
+    <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Qdrant Vector + BM25 RRF Fusion</text>
+    <text x="16" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#CBD5E1">Query Decomposition · Cosine Reranking</text>
+    <text x="16" y="87" font-family="Consolas, monospace" font-size="10.5" fill="#67E8F9">Temporal Filters · Incremental Upserts</text>
+  </g>
+
+  <!-- Box 5: Real ML & NLP -->
+  <g transform="translate(424, 242)">
+    <rect width="332" height="106" rx="11" fill="#132620" stroke="#10B981" stroke-width="1.5"/>
+    <circle cx="18" cy="20" r="4" fill="#10B981"><animate attributeName="opacity" values="1;0.3;1" dur="1.9s" repeatCount="indefinite"/></circle>
+    <text x="30" y="24" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#6EE7B7">REAL ML ENGINE · PYTORCH / SKLEARN</text>
+    <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">MiniLM-L6-v2 · DistilBERT · RapidFuzz</text>
+    <text x="16" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#CBD5E1">Aspect Sentiment · Hybrid Entity Resolution</text>
+    <text x="16" y="87" font-family="Consolas, monospace" font-size="10.5" fill="#6EE7B7">KMeans · TF-IDF · IQR/MAD · SciPy Stats</text>
+  </g>
+
+  <!-- Box 6: LangGraph & Hybrid LLM -->
+  <g transform="translate(820, 242)">
+    <rect width="344" height="106" rx="11" fill="#231638" stroke="#A78BFA" stroke-width="1.6"/>
+    <circle cx="18" cy="20" r="4" fill="#BEF264"><animate attributeName="opacity" values="1;0.3;1" dur="1.3s" repeatCount="indefinite"/></circle>
+    <text x="30" y="24" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#DDD6FE">LANGGRAPH ORCHESTRATOR &amp; LLMS</text>
+    <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">6-Node StateGraph · 12 Agent Roles</text>
+    <text x="16" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#FCD34D">Gemini 2.5 → OpenAI → Ollama → Qwen2.5</text>
+    <text x="16" y="87" font-family="Consolas, monospace" font-size="10.5" fill="#DDD6FE">Quote Verifier · Bounded Gap Loop</text>
+  </g>
+
+  <rect x="495" y="366" width="210" height="20" rx="10" fill="#451A03" stroke="#F59E0B"/>
+  <text x="600" y="380" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#FCD34D">FOLLOW-UP GAP VERIFICATION LOOP</text>
+
+  <!-- ROW 3: PERSISTENCE, GRAPH & INFRASTRUCTURE -->
+  <!-- Box 7: SQLite + Caches -->
+  <g transform="translate(36, 396)">
+    <rect width="324" height="54" rx="9" fill="#0B1B17" stroke="#1E4D3B" stroke-width="1.2"/>
+    <text x="16" y="23" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#6EE7B7">SQLITE WAL + ML CACHE &amp; VAULT</text>
+    <text x="16" y="41" font-family="Consolas, monospace" font-size="10.5" fill="#94A3B8">Workspaces · Archives · Embed/Sent Caches</text>
+  </g>
+
+  <!-- Box 8: Knowledge Graph & Monitoring -->
+  <g transform="translate(424, 396)">
+    <rect width="332" height="54" rx="9" fill="#0B1B17" stroke="#1E4D3B" stroke-width="1.2"/>
+    <text x="16" y="23" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#7DD3FC">NETWORKX KG + EVENT MONITORING</text>
+    <text x="16" y="41" font-family="Consolas, monospace" font-size="10.5" fill="#94A3B8">374 Nodes / 1,001 Edges · 6 Rule Types</text>
+  </g>
+
+  <!-- Box 9: Docker 8GB Runtime & QA -->
+  <g transform="translate(820, 396)">
+    <rect width="344" height="54" rx="9" fill="#0B1B17" stroke="#1E4D3B" stroke-width="1.2"/>
+    <text x="16" y="23" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#BEF264">DOCKER 8 GB RUNTIME + QA SUITE</text>
+    <text x="16" y="41" font-family="Consolas, monospace" font-size="10.5" fill="#94A3B8">Mutual Exclusion · Pytest · Playwright E2E</text>
+  </g>
+</svg>

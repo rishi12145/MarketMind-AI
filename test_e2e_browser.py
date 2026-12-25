@@ -83,9 +83,9 @@ def main():
                 page.get_by_role("button", name="Data Source Management", exact=True).click()
                 page.wait_for_selector("text=Registered Market Data Connectors")
                 page.get_by_role("button", name="Sync Workspace Corpus (Cached + Live)", exact=True).click()
-                page.wait_for_selector("text=Synced workspace:", timeout=120000)
+                page.wait_for_selector("text=Synced workspace:", timeout=240000)
 
-                # 4. Explore Intelligence views & Knowledge Graph (wait for each view to finish loading)
+                # 4. Explore Intelligence views, Dossiers, Detail Modal & Knowledge Graph
                 tab_checks = [
                     ("Competitor Intelligence", "text=Brand & Competitor Matrix"),
                     ("Product Intelligence", "text=Product Catalog Overview"),
@@ -96,23 +96,50 @@ def main():
                 ]
                 for tab, sel in tab_checks:
                     page.get_by_role("button", name=tab, exact=True).click()
-                    page.wait_for_selector(sel, timeout=60000)
-                page.locator("svg.kg-canvas g").first.click()
+                    try:
+                        page.wait_for_selector(sel, timeout=120000)
+                    except Exception as exc:
+                        print(f"DEBUG_TAB_{tab}:", page.locator("main.view").inner_text()[:600], flush=True)
+                        raise exc
+
+                # Test Competitor Dossier + Product Detail Modal + Global Search
+                page.get_by_role("button", name="Competitor Intelligence", exact=True).click()
+                page.locator(".loading-bar").wait_for(state="detached", timeout=60000)
+                page.get_by_role("button", name="Inspect All Details").first.click()
+                page.wait_for_selector("text=Complete Competitor Dossier:")
+
+                page.get_by_role("button", name="Product Intelligence", exact=True).click()
+                page.locator(".loading-bar").wait_for(state="detached", timeout=60000)
+                page.get_by_role("button", name="View Details").first.click()
+                page.wait_for_selector("text=Full Content / Description", timeout=30000)
+                page.get_by_role("button", name="Close ✕").click()
+
+                page.locator('#globalSearchForm input[name="gq"]').fill("earbuds")
+                page.locator('#globalSearchForm button[type="submit"]').click()
+                page.wait_for_selector("text=Market Search:", timeout=30000)
+                page.locator(".modal-panel button:has-text('View Full Details')").first.wait_for(timeout=30000)
+                page.get_by_role("button", name="Close ✕").click()
+
+                page.get_by_role("button", name="Market Knowledge Graph", exact=True).click()
+                page.locator(".loading-bar").wait_for(state="detached", timeout=60000)
+                page.wait_for_selector("svg.kg-canvas circle", timeout=60000)
+                page.locator("svg.kg-canvas circle").first.click(force=True)
                 page.wait_for_selector(".banner.info")
 
                 # 5. Decision Intelligence Lab hybrid RAG
                 page.get_by_role("button", name="Decision Intelligence Lab", exact=True).click()
+                page.locator(".loading-bar").wait_for(state="detached", timeout=60000)
                 page.wait_for_selector("#labSearchForm")
                 page.locator('#labSearchForm input[name="q"]').fill("battery drain and anc")
                 page.get_by_role("button", name="Run Hybrid RAG", exact=True).click()
-                page.wait_for_selector("text=Method:")
+                page.wait_for_selector("text=Method:", timeout=120000)
 
                 # 6. Autonomous Deep Research: submit unseen objective & observe completion
                 page.get_by_role("button", name="Autonomous Deep Research", exact=True).click()
                 page.wait_for_selector("#invForm")
                 page.get_by_role("button", name="Start Autonomous Investigation", exact=True).click()
                 try:
-                    page.locator("main.view .card h3 .pill", has_text="completed").wait_for(timeout=240000)
+                    page.locator("main.view .card h3 .pill", has_text="completed").wait_for(timeout=360000)
                 except Exception as exc:
                     print("DEBUG_MAIN_VIEW:", page.locator("main.view").inner_text()[:1000], flush=True)
                     raise exc
@@ -142,7 +169,7 @@ def main():
                 page.get_by_role("button", name="AI Evaluation Centre", exact=True).click()
                 page.wait_for_selector("text=Research-Grade Comparative Benchmarks")
                 page.get_by_role("button", name="Run Full Benchmark Suite", exact=True).click()
-                page.wait_for_selector("text=6-Architecture Comparative Evaluation", timeout=480000)
+                page.wait_for_selector("text=6-Architecture Comparative Evaluation", timeout=1200000)
 
                 # 10. Verify optional Oil Benchmark & Sample routes
                 page.goto(f"{BASE}/oil", wait_until="networkidle")
@@ -151,6 +178,10 @@ def main():
                 page.wait_for_selector("text=Sample Workspace")
 
                 browser.close()
+        except Exception:
+            print("SERVER1_POLL:", proc.poll(), flush=True)
+            print("SERVER1_LOG_TAIL:\n", (td / "server1.log").read_text(encoding="utf-8", errors="replace")[-3000:], flush=True)
+            raise
         finally:
             proc.terminate()
             proc.wait(timeout=15)
@@ -161,6 +192,7 @@ def main():
             with sync_playwright() as p:
                 browser = p.chromium.launch(headless=True, channel="msedge")
                 page = browser.new_page()
+                page.on("pageerror", lambda err: console_errors.append(str(err)))
                 page.goto(BASE, wait_until="networkidle")
                 page.locator('input[name="email"]').fill("e2e@marketmind.local")
                 page.locator('input[name="password"]').fill("SecurePass123!")

@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from backend import catalog, rag
+from backend import catalog, rag, runtime
 from backend.agents import run_autonomous_investigation
 from backend.llm import LLMClient
 from backend.market_ml import match_entities, resolve_model_path, sentiment
@@ -140,10 +140,11 @@ def _measure_single_llm(objective: str, records: list[dict[str, Any]], workspace
 
     prompt = objective if not with_rag else f"Objective: {objective}\n\nEvidence passages:\n{context_str}\n\nAnswer concisely and cite passage IDs in brackets like [id]."
     try:
+        max_toks = 180 if llm.primary_is_cloud else min(180, int(runtime.get_profile_config().get("local_max_tokens", 64)))
         resp = llm.chat(
             "You are a market analyst. Cite only provided IDs if context is given. Do not fabricate citations.",
             prompt,
-            max_new_tokens=180,
+            max_new_tokens=max_toks,
             temperature=0.0,
         )
     except Exception as exc:
@@ -249,7 +250,13 @@ def _measure_multi_agent(
     }
 
 
-def run_full_evaluation_suite(workspace_id: int, workspace: dict[str, Any], *, user_credentials: dict[str, str] | None = None) -> dict[str, Any]:
+def run_full_evaluation_suite(
+    workspace_id: int,
+    workspace: dict[str, Any],
+    *,
+    user_credentials: dict[str, str] | None = None,
+    evaluation_id: int | None = None,
+) -> dict[str, Any]:
     """Execute all ML benchmarks and all 6 architecture comparisons on real workspace data."""
     records = load_workspace_records(workspace_id)
     sentiment_res = evaluate_sentiment_models()
@@ -288,10 +295,16 @@ def run_full_evaluation_suite(workspace_id: int, workspace: dict[str, Any], *, u
         "architecture_comparison": architectures,
     }
     with closing(connect()) as conn, conn:
-        conn.execute(
-            "INSERT INTO evaluation_runs(suite_name, status, metrics_json, created_at) VALUES (?,?,?,?)",
-            ("full_benchmark_v2", "completed", json.dumps(summary, ensure_ascii=False), now_iso()),
-        )
+        if evaluation_id is not None:
+            conn.execute(
+                "UPDATE evaluation_runs SET status='completed', metrics_json=? WHERE id=?",
+                (json.dumps(summary, ensure_ascii=False), evaluation_id),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO evaluation_runs(suite_name, status, metrics_json, created_at) VALUES (?,?,?,?)",
+                ("full_benchmark_v2", "completed", json.dumps(summary, ensure_ascii=False), now_iso()),
+            )
     out_file = ROOT / "evaluation" / "v2_benchmark_results.json"
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")

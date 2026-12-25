@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-13T00:57:58.144313+00:00",
+  "run_at": "2026-12-24T21:15:54.296123+00:00",
   "workspace_id": 1,
   "record_count": 695,
   "objective": "Investigate the wireless earbuds market: identify recurring customer complaints, compare competitor product features, and discover pricing or underserved customer opportunities.",
@@ -29,7 +29,7 @@
             0
           ]
         },
-        "median_inference_ms": 0.0764
+        "median_inference_ms": 0.0774
       },
       "multinomial_nb": {
         "macro_f1": 0.8057,
@@ -51,7 +51,7 @@
             0
           ]
         },
-        "median_inference_ms": 0.0325
+        "median_inference_ms": 0.0289
       },
       "transformer_distilbert": {
         "macro_f1": 0.9492,
@@ -73,7 +73,7 @@
             0
           ]
         },
-        "median_inference_ms": 85.5889
+        "median_inference_ms": 156.8282
       }
     },
     "entity_resolution": {
@@ -83,7 +83,7 @@
       "recall": 0.5,
       "f1": 0.6,
       "accuracy": 0.6667,
-      "median_latency_ms": 24.577,
+      "median_latency_ms": 40.426,
       "method": "RapidFuzz + SentenceTransformer"
     },
     "retrieval": {
@@ -94,7 +94,7 @@
       "recall_at_1": 0.35,
       "recall_at_10": 0.5,
       "mrr_at_10": 0.40625,
-      "median_latency_ms": 127.11454999953276,
+      "median_latency_ms": 316.6893500019796,
       "reference": "shared original ASIN",
       "scope": "Historical catalog. Review text may mention brand or model. Measures known-item retrieval only."
     },
@@ -114,10 +114,10 @@
       "evidence_coverage": 0.0,
       "unsupported_claims": 1,
       "tool_execution_success": null,
-      "latency_ms": 43808.53,
+      "latency_ms": 65555.41,
       "prompt_tokens": 63,
-      "completion_tokens": 96,
-      "total_tokens": 159,
+      "completion_tokens": 64,
+      "total_tokens": 127,
       "estimated_cost_usd": 0.0
     },
     {
@@ -130,10 +130,10 @@
       "evidence_coverage": 0.5,
       "unsupported_claims": 0,
       "tool_execution_success": 1.0,
-      "latency_ms": 41726.65,
+      "latency_ms": 76691.68,
       "prompt_tokens": 651,
-      "completion_tokens": 96,
-      "total_tokens": 747,
+      "completion_tokens": 64,
+      "total_tokens": 715,
       "estimated_cost_usd": 0.0
     },
     {
@@ -148,7 +148,7 @@
       "unsupported_claims": 0,
       "verified_findings": 30,
       "tool_execution_success": 1.0,
-      "latency_ms": 7069.79,
+      "latency_ms": 11195.63,
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "total_tokens": 0,
@@ -166,10 +166,10 @@
       "unsupported_claims": 0,
       "verified_findings": 18,
       "tool_execution_success": 1.0,
-      "latency_ms": 62669.24,
-      "prompt_tokens": 1384,
-      "completion_tokens": 102,
-      "total_tokens": 1486,
+      "latency_ms": 98869.25,
+      "prompt_tokens": 1385,
+      "completion_tokens": 76,
+      "total_tokens": 1461,
       "estimated_cost_usd": 0.0
     },
     {
@@ -184,10 +184,10 @@
       "unsupported_claims": 0,
       "verified_findings": 18,
       "tool_execution_success": 1.0,
-      "latency_ms": 66684.43,
-      "prompt_tokens": 1384,
-      "completion_tokens": 102,
-      "total_tokens": 1486,
+      "latency_ms": 91123.05,
+      "prompt_tokens": 1385,
+      "completion_tokens": 76,
+      "total_tokens": 1461,
       "estimated_cost_usd": 0.0
     },
     {
@@ -202,10 +202,10 @@
       "unsupported_claims": 0,
       "verified_findings": 18,
       "tool_execution_success": 1.0,
-      "latency_ms": 57404.69,
-      "prompt_tokens": 1384,
-      "completion_tokens": 102,
-      "total_tokens": 1486,
+      "latency_ms": 103331.57,
+      "prompt_tokens": 1385,
+      "completion_tokens": 76,
+      "total_tokens": 1461,
       "estimated_cost_usd": 0.0
     }
   ]

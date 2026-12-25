@@ -29,10 +29,12 @@ from backend.market_ml import (
     compute_correlations,
     detect_price_anomalies,
     discover_topics,
+    extract_aspect_clauses,
     match_entities,
     resolve_entities,
     resolve_model_path,
     sentiment,
+    warm_sentiment_cache,
 )
 from backend.monitoring import monitoring_worker, run_monitoring_sweep, trigger_controlled_test_event
 from backend.security import (
@@ -427,15 +429,102 @@ def workspace_overview(ws_id: int, user: dict[str, Any] = Depends(get_current_us
             }
             for r in conn.execute("SELECT * FROM investigations WHERE workspace_id=? ORDER BY id DESC LIMIT 5", (ws_id,)).fetchall()
         ]
+        completed_recs_rows = conn.execute(
+            "SELECT id, objective, recommendations_json FROM investigations WHERE workspace_id=? AND status='completed' ORDER BY id DESC LIMIT 3",
+            (ws_id,),
+        ).fetchall()
         kg_node_count = conn.execute("SELECT COUNT(*) FROM kg_nodes WHERE workspace_id=?", (ws_id,)).fetchone()[0]
         kg_edge_count = conn.execute("SELECT COUNT(*) FROM kg_edges WHERE workspace_id=?", (ws_id,)).fetchone()[0]
+
+    brand_stats: dict[str, dict[str, Any]] = {}
+    top_products_raw: list[dict[str, Any]] = []
+    recent_news: list[dict[str, Any]] = []
+    recent_discussions: list[dict[str, Any]] = []
+    for r in records:
+        brand = r.get("brand") or r.get("competitor")
+        kind = r.get("kind")
+        if brand:
+            b = brand_stats.setdefault(
+                brand,
+                {"brand": brand, "products": 0, "reviews": 0, "announcements": 0, "prices_inr": [], "ratings": []},
+            )
+            if kind == "product":
+                b["products"] += 1
+                if isinstance(r.get("price"), (int, float)) and r.get("currency") == "INR":
+                    b["prices_inr"].append(float(r["price"]))
+                if isinstance(r.get("rating"), (int, float)):
+                    b["ratings"].append(float(r["rating"]))
+            elif kind in ("review", "discussion", "comment"):
+                b["reviews"] += 1
+            elif kind in ("announcement", "news"):
+                b["announcements"] += 1
+
+        if kind == "product" and len(top_products_raw) < 40:
+            top_products_raw.append(r)
+        elif kind in ("announcement", "news") and len(recent_news) < 6:
+            recent_news.append({
+                "id": r["id"],
+                "title": r["title"],
+                "source": r.get("source"),
+                "date": r.get("date"),
+                "url": r.get("url"),
+                "snippet": str(r.get("text") or "")[:180],
+            })
+        elif kind in ("review", "discussion", "comment") and len(recent_discussions) < 6:
+            recent_discussions.append({
+                "id": r["id"],
+                "title": r["title"],
+                "source": r.get("source"),
+                "date": r.get("date"),
+                "historical": bool(r.get("historical")),
+                "url": r.get("url"),
+                "snippet": str(r.get("text") or "")[:200],
+            })
+
+    top_brands = [
+        {
+            "brand": b["brand"],
+            "products": b["products"],
+            "reviews": b["reviews"],
+            "announcements": b["announcements"],
+            "median_historical_inr": round(statistics.median(b["prices_inr"]), 2) if b["prices_inr"] else None,
+            "avg_rating": round(statistics.mean(b["ratings"]), 2) if b["ratings"] else None,
+        }
+        for b in sorted(brand_stats.values(), key=lambda x: -(x["products"] + x["announcements"] + x["reviews"]))[:8]
+    ]
+    top_products_raw.sort(key=lambda r: (r.get("rating") is not None, float(r.get("rating") or 0)), reverse=True)
+    top_products = [
+        {
+            "id": r["id"],
+            "title": r["title"],
+            "brand": r.get("brand"),
+            "price": r.get("price"),
+            "currency": r.get("currency"),
+            "historical": bool(r.get("historical")),
+            "rating": r.get("rating"),
+            "source": r.get("source"),
+            "url": r.get("url"),
+            "snippet": str(r.get("text") or "")[:150],
+        }
+        for r in top_products_raw[:8]
+    ]
+    top_recommendations = []
+    for row in completed_recs_rows:
+        for rec in json.loads(row["recommendations_json"] or "[]"):
+            top_recommendations.append({
+                "investigation_id": row["id"],
+                "role": rec.get("role"),
+                "action": rec.get("action"),
+                "evidence_count": len(rec.get("evidence_ids") or []),
+            })
+
     llm = LLMClient(user_credentials=_user_credentials(user["id"]))
     return {
         "workspace": ws,
         "kpis": {
             "total_records": len(records),
             "products": by_kind.get("product", 0),
-            "reviews_and_discussions": by_kind.get("review", 0) + by_kind.get("discussion", 0),
+            "reviews_and_discussions": by_kind.get("review", 0) + by_kind.get("discussion", 0) + by_kind.get("comment", 0),
             "news_and_announcements": by_kind.get("news", 0) + by_kind.get("announcement", 0),
             "investigations": inv_count,
             "open_alerts": alert_count,
@@ -445,6 +534,13 @@ def workspace_overview(ws_id: int, user: dict[str, Any] = Depends(get_current_us
         "sources": dict(by_source),
         "recent_alerts": recent_alerts,
         "recent_investigations": recent_invs,
+        "market_snapshot": {
+            "top_brands": top_brands,
+            "top_products": top_products,
+            "recent_news": recent_news,
+            "recent_discussions": recent_discussions,
+            "top_recommendations": top_recommendations[:6],
+        },
         "ai_runtime": {
             "profile": runtime.get_active_profile_name(),
             "llm_provider": llm.provider_name,
@@ -594,7 +690,15 @@ def list_records(
     user: dict[str, Any] = Depends(get_current_user),
 ):
     require_workspace(ws_id, user)
-    records = load_workspace_records(ws_id, kind=kind or None, source_name=source or None)
+    all_records = load_workspace_records(ws_id)
+    available_sources = sorted({str(r.get("source") or r.get("source_name") or "") for r in all_records if r.get("source") or r.get("source_name")})
+    available_kinds = sorted({str(r.get("kind") or "") for r in all_records if r.get("kind")})
+
+    records = all_records
+    if kind:
+        records = [r for r in records if r.get("kind") == kind]
+    if source:
+        records = [r for r in records if (r.get("source") or r.get("source_name")) == source]
     if historical in ("true", "false"):
         want = historical == "true"
         records = [r for r in records if bool(r.get("historical")) is want]
@@ -605,6 +709,7 @@ def list_records(
             if needle in str(r.get("title", "")).lower()
             or needle in str(r.get("text", "")).lower()
             or needle in str(r.get("brand") or "").lower()
+            or needle in str(r.get("source") or "").lower()
         ]
     total = len(records)
     start = (page - 1) * page_size
@@ -612,8 +717,43 @@ def list_records(
         "total": total,
         "page": page,
         "page_size": page_size,
+        "available_sources": available_sources,
+        "available_kinds": available_kinds,
         "records": records[start : start + page_size],
     }
+
+
+@app.get("/api/v2/workspaces/{ws_id}/records/{record_id:path}")
+def get_record_detail(ws_id: int, record_id: str, user: dict[str, Any] = Depends(get_current_user)):
+    require_workspace(ws_id, user)
+    all_records = load_workspace_records(ws_id)
+    rec = next((r for r in all_records if str(r.get("id")) == record_id), None)
+    if not rec:
+        raise HTTPException(404, "Record not found")
+    brand = str(rec.get("brand") or rec.get("competitor") or "").strip()
+    related: list[dict[str, Any]] = []
+    if brand:
+        b_low = brand.lower()
+        for other in all_records:
+            if str(other.get("id")) == record_id:
+                continue
+            if str(other.get("brand") or other.get("competitor") or "").lower() == b_low or b_low in str(other.get("title", "")).lower():
+                related.append({
+                    "id": other["id"],
+                    "kind": other.get("kind"),
+                    "title": other.get("title"),
+                    "source": other.get("source"),
+                    "date": other.get("date"),
+                    "historical": bool(other.get("historical")),
+                    "price": other.get("price"),
+                    "currency": other.get("currency"),
+                    "rating": other.get("rating"),
+                    "snippet": str(other.get("text") or "")[:160],
+                })
+                if len(related) >= 12:
+                    break
+    kg_links = kg.query_neighbors(ws_id, rec.get("brand") or rec.get("title", "")[:40], limit=12)
+    return {"record": rec, "kg_relations": kg_links, "related_records": related}
 
 
 # ---------- Intelligence Views ----------
@@ -629,30 +769,53 @@ def competitor_intelligence(ws_id: int, user: dict[str, Any] = Depends(get_curre
             continue
         entry = by_brand.setdefault(
             brand,
-            {"brand": brand, "products": 0, "announcements": 0, "reviews": 0, "prices_inr": [], "ratings": [], "items": []},
+            {
+                "brand": brand,
+                "products": 0,
+                "announcements": 0,
+                "reviews": 0,
+                "prices_inr": [],
+                "ratings": [],
+                "items": [],
+                "products_list": [],
+                "reviews_list": [],
+                "announcements_list": [],
+            },
         )
+        compact = {
+            "id": r["id"],
+            "kind": r["kind"],
+            "title": r["title"],
+            "url": r["url"],
+            "source": r.get("source"),
+            "date": r.get("date"),
+            "price": r.get("price"),
+            "currency": r.get("currency"),
+            "rating": r.get("rating"),
+            "historical": bool(r.get("historical")),
+            "snippet": str(r.get("text") or "")[:200],
+        }
         if r.get("kind") == "product":
             entry["products"] += 1
             if isinstance(r.get("price"), (int, float)) and r.get("currency") == "INR":
                 entry["prices_inr"].append(float(r["price"]))
             if isinstance(r.get("rating"), (int, float)):
                 entry["ratings"].append(float(r["rating"]))
+            if len(entry["products_list"]) < 40:
+                entry["products_list"].append(compact)
         elif r.get("kind") in ("announcement", "news"):
             entry["announcements"] += 1
-        elif r.get("kind") in ("review", "discussion"):
+            if len(entry["announcements_list"]) < 20:
+                entry["announcements_list"].append(compact)
+        elif r.get("kind") in ("review", "discussion", "comment"):
             entry["reviews"] += 1
-        if len(entry["items"]) < 4:
-            entry["items"].append({
-                "id": r["id"],
-                "kind": r["kind"],
-                "title": r["title"],
-                "url": r["url"],
-                "date": r.get("date"),
-                "historical": r.get("historical"),
-            })
+            if len(entry["reviews_list"]) < 25:
+                entry["reviews_list"].append(compact)
+        if len(entry["items"]) < 6:
+            entry["items"].append(compact)
 
     summary = []
-    for b, d in sorted(by_brand.items(), key=lambda x: -(x[1]["products"] + x[1]["announcements"])):
+    for b, d in sorted(by_brand.items(), key=lambda x: -(x[1]["products"] + x[1]["announcements"] + x[1]["reviews"])):
         summary.append({
             "brand": b,
             "products": d["products"],
@@ -661,33 +824,62 @@ def competitor_intelligence(ws_id: int, user: dict[str, Any] = Depends(get_curre
             "median_historical_inr": round(statistics.median(d["prices_inr"]), 2) if d["prices_inr"] else None,
             "avg_rating": round(statistics.mean(d["ratings"]), 2) if d["ratings"] else None,
             "sample_evidence": d["items"],
-            "kg_relations": kg.query_neighbors(ws_id, b, limit=6),
+            "products_list": d["products_list"],
+            "reviews_list": d["reviews_list"],
+            "announcements_list": d["announcements_list"],
+            "kg_relations": kg.query_neighbors(ws_id, b, limit=12),
         })
     announcements = [
-        {"id": r["id"], "title": r["title"], "source": r.get("source"), "date": r.get("date"), "url": r.get("url"), "text": r.get("text", "")[:240]}
+        {"id": r["id"], "title": r["title"], "brand": r.get("brand"), "source": r.get("source"), "date": r.get("date"), "url": r.get("url"), "text": r.get("text", "")[:280]}
         for r in records if r.get("kind") in ("announcement", "news")
-    ][:25]
+    ][:40]
     return {"workspace_competitors": ws.get("competitors", []), "brands": summary, "announcements": announcements}
 
 
 @app.get("/api/v2/workspaces/{ws_id}/products")
-def product_intelligence(ws_id: int, q: str = "", brand: str = "", user: dict[str, Any] = Depends(get_current_user)):
+def product_intelligence(
+    ws_id: int,
+    q: str = "",
+    brand: str = "",
+    sort: str = "default",
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=30, ge=1, le=100),
+    user: dict[str, Any] = Depends(get_current_user),
+):
     require_workspace(ws_id, user)
-    records = load_workspace_records(ws_id, kind="product")
+    all_products = load_workspace_records(ws_id, kind="product")
+    records = list(all_products)
     if brand.strip():
         b_low = brand.strip().lower()
         records = [r for r in records if str(r.get("brand") or "").lower() == b_low]
     if q.strip():
         needle = q.strip().lower()
-        records = [r for r in records if needle in r.get("title", "").lower() or needle in r.get("text", "").lower()]
+        records = [
+            r for r in records
+            if needle in r.get("title", "").lower()
+            or needle in r.get("text", "").lower()
+            or needle in str(r.get("brand") or "").lower()
+        ]
+    if sort == "rating_desc":
+        records.sort(key=lambda r: (r.get("rating") is not None, float(r.get("rating") or 0)), reverse=True)
+    elif sort == "price_asc":
+        records.sort(key=lambda r: (r.get("price") is None, float(r.get("price") or 0)))
+    elif sort == "price_desc":
+        records.sort(key=lambda r: (r.get("price") is not None, float(r.get("price") or 0)), reverse=True)
+    elif sort == "title_asc":
+        records.sort(key=lambda r: str(r.get("title") or "").lower())
+
     clusters = resolve_entities([r["title"] for r in records[:80]], threshold=0.82)
-    brands = sorted({str(r.get("brand")) for r in load_workspace_records(ws_id, kind="product") if r.get("brand")})
+    brands = sorted({str(r.get("brand")) for r in all_products if r.get("brand")})
+    start = (page - 1) * page_size
     return {
         "total_products": len(records),
+        "page": page,
+        "page_size": page_size,
         "available_brands": brands,
         "entity_clusters": [c for c in clusters if c["alias_count"] >= 2][:20],
         "all_clusters_count": len(clusters),
-        "products": records[:60],
+        "products": records[start : start + page_size],
     }
 
 
@@ -707,6 +899,8 @@ async def customer_intelligence(
     q: str = "",
     sentiment_filter: str = "",
     aspect: str = "",
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=50),
     user: dict[str, Any] = Depends(get_current_user),
 ):
     require_workspace(ws_id, user)
@@ -714,42 +908,75 @@ async def customer_intelligence(
     cust = [r for r in records if r.get("kind") in ("review", "discussion", "comment")]
     if q.strip():
         needle = q.strip().lower()
-        cust = [r for r in cust if needle in str(r.get("title", "")).lower() or needle in str(r.get("text", "")).lower()]
+        cust = [
+            r for r in cust
+            if needle in str(r.get("title", "")).lower()
+            or needle in str(r.get("text", "")).lower()
+            or needle in str(r.get("brand") or "").lower()
+        ]
 
     def _compute():
+        scan_pool = cust if (sentiment_filter or aspect) else cust[(page - 1) * page_size : page * page_size]
+        warm_pool = list(cust[:40]) + list(scan_pool[: (120 if (sentiment_filter or aspect) else page_size)])
+        batch_texts = [str(r.get("text") or "")[:400] for r in warm_pool]
+        batch_texts.extend(
+            cl for r in warm_pool for _, cl in extract_aspect_clauses(str(r.get("text") or "")[:450])
+        )
+        if batch_texts:
+            warm_sentiment_cache(batch_texts)
+
         sent_dist = Counter()
         aspect_dist: dict[str, Counter[str]] = {}
-        enriched = []
-        for r in cust[:35]:
+        # Summary statistics from up to 40 sampled customer voices (cached fast)
+        for r in cust[:40]:
             text = str(r.get("text") or "")
             s = sentiment(text[:400])
             sent_dist[s["label"]] += 1
-            asps = aspect_sentiments(text[:450])
-            for a in asps:
+            for a in aspect_sentiments(text[:450]):
                 aspect_dist.setdefault(a["aspect"], Counter())[a["label"]] += 1
+
+        # Paginate matching customer items so users can browse beyond the first 15 reviews
+        enriched = []
+        match_idx = 0
+        start_idx = (page - 1) * page_size
+        end_idx = page * page_size
+        for r in scan_pool[: (120 if (sentiment_filter or aspect) else page_size)]:
+            text = str(r.get("text") or "")
+            s = sentiment(text[:400])
+            asps = aspect_sentiments(text[:450])
             if sentiment_filter and s["label"] != sentiment_filter.lower():
                 continue
             if aspect and not any(a["aspect"] == aspect.lower() for a in asps):
                 continue
+            if sentiment_filter or aspect:
+                if match_idx < start_idx:
+                    match_idx += 1
+                    continue
+                if match_idx >= end_idx:
+                    break
+                match_idx += 1
             enriched.append({
                 "id": r["id"],
                 "title": r["title"],
+                "brand": r.get("brand"),
                 "source": r.get("source"),
                 "date": r.get("date"),
-                "historical": r.get("historical"),
+                "historical": bool(r.get("historical")),
                 "url": r.get("url"),
-                "text": text[:380],
+                "text": text[:420],
                 "sentiment": s,
-                "aspects": asps[:4],
+                "aspects": asps[:5],
             })
         clusters = cluster_complaints(cust[:45], max_clusters=4)
         return {
             "total_customer_records": len(cust),
-            "sampled": min(35, len(cust)),
+            "page": page,
+            "page_size": page_size,
+            "sampled": min(40, len(cust)),
             "sentiment_distribution": dict(sent_dist),
             "aspect_breakdown": {k: dict(v) for k, v in sorted(aspect_dist.items(), key=lambda kv: -sum(kv[1].values()))},
             "complaint_clusters": clusters,
-            "items": enriched[:30],
+            "items": enriched,
         }
 
     return await asyncio.to_thread(_compute)
@@ -1153,10 +1380,37 @@ def list_evaluations(user: dict[str, Any] = Depends(get_current_user)):
     }
 
 
+class EvaluationRunBody(BaseModel):
+    async_run: bool = False
+
+
 @app.post("/api/v2/workspaces/{ws_id}/evaluations/run")
-async def run_evaluations(ws_id: int, user: dict[str, Any] = Depends(get_current_user)):
+async def run_evaluations(
+    ws_id: int,
+    body: EvaluationRunBody | None = None,
+    user: dict[str, Any] = Depends(get_current_user),
+):
     ws = require_workspace(ws_id, user)
     creds = _user_credentials(user["id"])
+    if body and body.async_run:
+        with closing(connect()) as conn, conn:
+            eval_id = conn.execute(
+                "INSERT INTO evaluation_runs(suite_name, status, metrics_json, created_at) VALUES (?,?,?,?)",
+                ("full_benchmark_v2", "running", "{}", now_iso()),
+            ).lastrowid
+
+        def _run_eval():
+            try:
+                run_full_evaluation_suite(ws_id, ws, user_credentials=creds, evaluation_id=eval_id)
+            except Exception as exc:
+                with closing(connect()) as conn, conn:
+                    conn.execute(
+                        "UPDATE evaluation_runs SET status='failed', metrics_json=? WHERE id=?",
+                        (json.dumps({"error": f"{type(exc).__name__}: {exc}"}), eval_id),
+                    )
+
+        asyncio.create_task(asyncio.to_thread(_run_eval))
+        return {"evaluation_id": eval_id, "status": "running"}
     return await asyncio.to_thread(run_full_evaluation_suite, ws_id, ws, user_credentials=creds)
 
 

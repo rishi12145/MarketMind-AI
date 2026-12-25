@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="MarketMind AI hybrid cloud-local multi-agent investigation flow">
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071310"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="flowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#BEF264"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="300" rx="14" fill="url(#pBg)"/>
+  <rect x="1.5" y="1.5" width="1197" height="297" rx="13" fill="none" stroke="#1E4D3B" stroke-width="1.5"/>
+
+  <text x="36" y="34" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#6EE7B7">HYBRID CLOUD-LOCAL INVESTIGATION &amp; VERIFICATION ENGINE</text>
+  <text x="1164" y="34" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#94A3B8">PROFILE: LIGHTWEIGHT (8 GB RAM) | MUTUAL-EXCLUSION RESIDENCY</text>
+
+  <!-- Step Boxes -->
+  <!-- 1: Input -->
+  <g transform="translate(36, 76)">
+    <rect width="190" height="122" rx="10" fill="#0F261F" stroke="#10B981" stroke-width="1.4"/>
+    <text x="14" y="24" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#6EE7B7">01. OBJECTIVE INPUT</text>
+    <text x="14" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Unseen Research Prompt</text>
+    <text x="14" y="69" font-family="Segoe UI, sans-serif" font-size="11" fill="#CBD5E1">+ Workspace Competitors</text>
+    <text x="14" y="86" font-family="Segoe UI, sans-serif" font-size="11" fill="#CBD5E1">+ Sanitized Prompt Guard</text>
+    <text x="14" y="106" font-family="Consolas, monospace" font-size="10" fill="#94A3B8">SSRF + Injection Check</text>
+  </g>
+
+  <!-- 2: Supervisor Router -->
+  <g transform="translate(268, 76)">
+    <rect width="205" height="122" rx="10" fill="#172554" stroke="#38BDF8" stroke-width="1.4"/>
+    <text x="14" y="24" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#7DD3FC">02. LLM SUPERVISOR</text>
+    <text x="14" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Dynamic Task Planner</text>
+    <text x="14" y="69" font-family="Consolas, monospace" font-size="10.5" fill="#BAE6FD">1. Gemini 2.5 Flash</text>
+    <text x="14" y="86" font-family="Consolas, monospace" font-size="10.5" fill="#93C5FD">2. OpenAI / 3. Ollama</text>
+    <text x="14" y="103" font-family="Consolas, monospace" font-size="10.5" fill="#FCD34D">4. Lazy Qwen2.5-0.5B</text>
+  </g>
+
+  <!-- 3: Hybrid RAG & ML -->
+  <g transform="translate(515, 76)">
+    <rect width="215" height="122" rx="10" fill="#132A24" stroke="#10B981" stroke-width="1.4"/>
+    <text x="14" y="24" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#6EE7B7">03. PHASED SPECIALISTS</text>
+    <text x="14" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Retrieve → Analyze</text>
+    <text x="14" y="69" font-family="Segoe UI, sans-serif" font-size="11" fill="#CBD5E1">Qdrant + BM25 RRF Search</text>
+    <text x="14" y="86" font-family="Segoe UI, sans-serif" font-size="11" fill="#CBD5E1">DistilBERT + RapidFuzz</text>
+    <text x="14" y="104" font-family="Consolas, monospace" font-size="10" fill="#A7F3D0">SQLite ML Cache Hits</text>
+  </g>
+
+  <!-- 4: Verification & Loop -->
+  <g transform="translate(772, 76)">
+    <rect width="195" height="122" rx="10" fill="#2E1065" stroke="#A78BFA" stroke-width="1.4"/>
+    <text x="14" y="24" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#DDD6FE">04. EVIDENCE AUDIT</text>
+    <text x="14" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Citation &amp; Gap Gate</text>
+    <text x="14" y="69" font-family="Segoe UI, sans-serif" font-size="11" fill="#E2E8F0">Exact Quote + URL Check</text>
+    <text x="14" y="86" font-family="Segoe UI, sans-serif" font-size="11" fill="#E2E8F0">Price/Sentiment Conflicts</text>
+    <text x="14" y="104" font-family="Consolas, monospace" font-size="10" fill="#FCD34D">Loop if Role &lt; 2 Hits</text>
+  </g>
+
+  <!-- 5: Strategy Output -->
+  <g transform="translate(1008, 76)">
+    <rect width="156" height="122" rx="10" fill="#064E3B" stroke="#BEF264" stroke-width="1.6"/>
+    <text x="14" y="24" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#BEF264">05. STRATEGY</text>
+    <text x="14" y="48" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Verified Report</text>
+    <text x="14" y="69" font-family="Segoe UI, sans-serif" font-size="11" fill="#D1FAE5">Opportunities &amp; KG</text>
+    <text x="14" y="86" font-family="Segoe UI, sans-serif" font-size="11" fill="#D1FAE5">SSE Live Stream</text>
+    <text x="14" y="104" font-family="Consolas, monospace" font-size="10" fill="#BEF264">Export MD / JSON</text>
+  </g>
+
+  <!-- Forward Animated Arrows -->
+  <line x1="226" y1="137" x2="268" y2="137" stroke="url(#flowLine)" stroke-width="2.5"/>
+  <line x1="473" y1="137" x2="515" y2="137" stroke="url(#flowLine)" stroke-width="2.5"/>
+  <line x1="730" y1="137" x2="772" y2="137" stroke="url(#flowLine)" stroke-width="2.5"/>
+  <line x1="967" y1="137" x2="1008" y2="137" stroke="url(#flowLine)" stroke-width="2.5"/>
+
+  <!-- Animated Signal Dots -->
+  <circle r="4.5" fill="#BEF264">
+    <animateMotion dur="3.8s" repeatCount="indefinite" path="M 226 137 L 1008 137"/>
+  </circle>
+  <circle r="3.5" fill="#38BDF8">
+    <animateMotion dur="3.8s" begin="1.9s" repeatCount="indefinite" path="M 226 137 L 1008 137"/>
+  </circle>
+
+  <!-- Deep Research Return Loop -->
+  <path d="M 870 198 C 870 252, 622 252, 622 198" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <circle r="4" fill="#F59E0B">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 870 198 C 870 252, 622 252, 622 198"/>
+  </circle>
+  <rect x="656" y="232" width="180" height="24" rx="12" fill="#451A03" stroke="#F59E0B"/>
+  <text x="746" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#FCD34D">DEEP RESEARCH LOOP</text>
+
+  <!-- Bottom Footer Telemetry Strip -->
+  <text x="36" y="276" font-family="Consolas, monospace" font-size="11" fill="#94A3B8">Persistence: SQLite WAL + Qdrant Vector Store  |  Monitoring: Background Rule Sweep + Controlled Test Events</text>
+</svg>

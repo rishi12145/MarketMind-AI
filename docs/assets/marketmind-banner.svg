@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="MarketMind AI Autonomous Competitive Intelligence animated pipeline banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070D19"/>
+      <stop offset="55%" stop-color="#0B1528"/>
+      <stop offset="100%" stop-color="#111B33"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <radialGradient id="signalGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#06B6D4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="340" rx="14" fill="url(#bgGrad)"/>
+  <rect width="1200" height="340" rx="14" fill="url(#grid)" opacity="0.6"/>
+  <rect x="1.5" y="1.5" width="1197" height="337" rx="13" fill="none" stroke="#1E3A5F" stroke-width="1.5"/>
+
+  <!-- Left Title Block -->
+  <g transform="translate(46, 54)">
+    <rect x="0" y="0" width="268" height="24" rx="12" fill="#0F2537" stroke="#06B6D4" stroke-width="1"/>
+    <circle cx="15" cy="12" r="4" fill="#10B981">
+      <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="27" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#67E8F9" letter-spacing="0.8">AUTONOMOUS COMPETITIVE INTELLIGENCE</text>
+
+    <text x="0" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="800" fill="#F8FAFC" letter-spacing="-1">Market<tspan fill="#06B6D4">Mind</tspan> <tspan fill="#10B981">AI</tspan></text>
+    <text x="2" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#CBD5E1">Autonomous Market Intelligence Platform</text>
+    <text x="2" y="138" font-family="Consolas, monospace" font-size="13.5" fill="#10B981">Multi-Agent AI  |  Hybrid RAG  |  Knowledge Graphs</text>
+
+    <!-- Status Pills -->
+    <g transform="translate(0, 168)">
+      <rect x="0" y="0" width="96" height="28" rx="6" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+      <text x="48" y="18" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#6EE7B7">VERIFIED</text>
+
+      <rect x="108" y="0" width="108" height="28" rx="6" fill="#451A03" stroke="#F59E0B" stroke-width="1"/>
+      <text x="162" y="18" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#FCD34D">HISTORICAL</text>
+
+      <rect x="228" y="0" width="114" height="28" rx="6" fill="#172554" stroke="#38BDF8" stroke-width="1"/>
+      <text x="285" y="18" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#7DD3FC">8GB HYBRID</text>
+    </g>
+
+    <text x="0" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">SHA-256 archived sources · LangGraph orchestration · Qdrant + NetworkX KG</text>
+  </g>
+
+  <!-- Right Animated Market Intelligence Station -->
+  <g transform="translate(520, 34)">
+    <rect x="0" y="0" width="636" height="272" rx="12" fill="#0D182D" stroke="#233554" stroke-width="1.2"/>
+
+    <!-- Stage Array -->
+    <g transform="translate(24, 18)">
+      <text x="0" y="12" font-family="Consolas, monospace" font-size="10.5" fill="#94A3B8">AGENT PIPELINE</text>
+      <g transform="translate(135, 0)">
+        <rect x="0" y="0" width="44" height="20" rx="4" fill="#0F2942" stroke="#06B6D4"/>
+        <text x="22" y="14" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#67E8F9">SUP</text>
+        <rect x="52" y="0" width="44" height="20" rx="4" fill="#0F2942" stroke="#06B6D4"/>
+        <text x="74" y="14" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#67E8F9">RAG</text>
+        <rect x="104" y="0" width="44" height="20" rx="4" fill="#0F2942" stroke="#10B981">
+          <animate attributeName="stroke-width" values="1;2.5;1" dur="2.4s" repeatCount="indefinite"/>
+        </rect>
+        <text x="126" y="14" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#6EE7B7">ML</text>
+        <rect x="156" y="0" width="44" height="20" rx="4" fill="#0F2942" stroke="#06B6D4"/>
+        <text x="178" y="14" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#67E8F9">VER</text>
+        <rect x="208" y="0" width="44" height="20" rx="4" fill="#0F2942" stroke="#8B5CF6"/>
+        <text x="230" y="14" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#C4B5FD">STR</text>
+      </g>
+    </g>
+
+    <!-- Live Market Signal Radar & Knowledge Graph Node Cluster -->
+    <g transform="translate(24, 54)">
+      <rect x="0" y="0" width="230" height="176" rx="8" fill="#070E1A" stroke="#1E3A5F"/>
+      <!-- Streaming Data Belt -->
+      <line x1="12" y1="148" x2="218" y2="148" stroke="#334155" stroke-width="4" stroke-dasharray="10 6">
+        <animate attributeName="stroke-dashoffset" values="0;-32" dur="2.0s" repeatCount="indefinite"/>
+      </line>
+
+      <!-- Synthetic Market Entity Graph -->
+      <g transform="translate(50, 32)">
+        <line x1="65" y1="54" x2="20" y2="26" stroke="#334155" stroke-width="1.5"/>
+        <line x1="65" y1="54" x2="112" y2="26" stroke="#334155" stroke-width="1.5"/>
+        <line x1="65" y1="54" x2="24" y2="86" stroke="#334155" stroke-width="1.5"/>
+        <line x1="65" y1="54" x2="108" y2="84" stroke="#10B981" stroke-width="1.8"/>
+
+        <circle cx="20" cy="26" r="10" fill="#1E293B" stroke="#06B6D4" stroke-width="1.5"/>
+        <circle cx="112" cy="26" r="10" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
+        <circle cx="24" cy="86" r="10" fill="#1E293B" stroke="#8B5CF6" stroke-width="1.5"/>
+        <circle cx="65" cy="54" r="14" fill="#0F172A" stroke="#64748B" stroke-width="2"/>
+
+        <!-- Pulsing Opportunity Signal Glow -->
+        <circle cx="108" cy="84" r="22" fill="url(#signalGlow)">
+          <animate attributeName="opacity" values="0.35;0.95;0.35" dur="3s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="108" cy="84" r="11" fill="#064E3B" stroke="#10B981" stroke-width="2">
+          <animate attributeName="opacity" values="0.55;1;0.55" dur="3s" repeatCount="indefinite"/>
+        </circle>
+        <rect x="74" y="4" width="76" height="15" rx="3" fill="#10B981"/>
+        <text x="112" y="15" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#070D19">gap F1 0.95</text>
+      </g>
+
+      <!-- Animated Laser Scan Line -->
+      <line x1="16" y1="22" x2="214" y2="22" stroke="#06B6D4" stroke-width="2" opacity="0.85">
+        <animate attributeName="y1" values="20;142;20" dur="3.2s" repeatCount="indefinite"/>
+        <animate attributeName="y2" values="20;142;20" dur="3.2s" repeatCount="indefinite"/>
+      </line>
+      <text x="12" y="166" font-family="Consolas, monospace" font-size="10" fill="#64748B">STATION 01 // 694 RECORDS</text>
+    </g>
+
+    <!-- Data Flow Arrows -->
+    <g stroke="url(#cyanGrad)" stroke-width="2" fill="none">
+      <path d="M 258 106 L 304 106" stroke-dasharray="5 4">
+        <animate attributeName="stroke-dashoffset" values="18;0" dur="1.2s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 258 176 L 304 176" stroke-dasharray="5 4">
+        <animate attributeName="stroke-dashoffset" values="18;0" dur="1.2s" repeatCount="indefinite"/>
+      </path>
+    </g>
+
+    <!-- Dual ML+RAG + LangGraph Stack -->
+    <g transform="translate(308, 54)">
+      <rect x="0" y="0" width="152" height="78" rx="8" fill="#0F1C33" stroke="#06B6D4" stroke-width="1.2"/>
+      <text x="12" y="20" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#67E8F9">Qdrant + ML Engine</text>
+      <text x="12" y="38" font-family="Consolas, monospace" font-size="10" fill="#94A3B8">MiniLM + BM25 RRF</text>
+      <text x="12" y="54" font-family="Consolas, monospace" font-size="10" fill="#94A3B8">DistilBERT F1: 0.949</text>
+      <text x="12" y="70" font-family="Consolas, monospace" font-size="10" fill="#10B981">RapidFuzz Entity Gate</text>
+
+      <rect x="0" y="96" width="152" height="80" rx="8" fill="#171430" stroke="#8B5CF6" stroke-width="1.2"/>
+      <text x="12" y="116" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#C4B5FD">LangGraph Agent</text>
+      <text x="12" y="134" font-family="Consolas, monospace" font-size="10" fill="#94A3B8">6 Nodes / 12 Roles</text>
+      <text x="12" y="150" font-family="Consolas, monospace" font-size="10" fill="#94A3B8">Gemini -> Qwen2.5-0.5B</text>
+      <text x="12" y="166" font-family="Consolas, monospace" font-size="10" fill="#FCD34D">SQLite Checkpoints</text>
+    </g>
+
+    <!-- Connector to Final Evidence Card -->
+    <path d="M 464 142 L 494 142" stroke="#10B981" stroke-width="2" stroke-dasharray="5 4" fill="none">
+      <animate attributeName="stroke-dashoffset" values="18;0" dur="1.2s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Final Evidence Pack Output -->
+    <g transform="translate(496, 54)">
+      <rect x="0" y="0" width="120" height="176" rx="8" fill="#0A1929" stroke="#10B981" stroke-width="1.2"/>
+      <text x="12" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#E2E8F0">EVIDENCE PACK</text>
+      <line x1="10" y1="30" x2="110" y2="30" stroke="#1E3A5F"/>
+      <text x="12" y="48" font-family="Consolas, monospace" font-size="9.5" fill="#94A3B8">Citations: 18</text>
+      <text x="12" y="64" font-family="Consolas, monospace" font-size="9.5" fill="#94A3B8">Conflicts: 0</text>
+      <text x="12" y="80" font-family="Consolas, monospace" font-size="9.5" fill="#94A3B8">KG Edges: 1001</text>
+      <text x="12" y="96" font-family="Consolas, monospace" font-size="9.5" fill="#94A3B8">Peak RAM: 935M</text>
+      <rect x="12" y="114" width="96" height="24" rx="5" fill="#064E3B" stroke="#10B981"/>
+      <text x="60" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#6EE7B7">VERIFIED</text>
+      <text x="12" y="158" font-family="Consolas, monospace" font-size="9" fill="#64748B">MD / JSON / SSE</text>
+    </g>
+  </g>
+</svg>

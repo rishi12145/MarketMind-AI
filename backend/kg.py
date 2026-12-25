@@ -11,7 +11,7 @@ from typing import Any
 import networkx as nx
 
 from backend.catalog import KNOWN_AUDIO_BRANDS, infer_brand
-from backend.market_ml import ASPECTS, aspect_sentiments, discover_topics, sentiment
+from backend.market_ml import ASPECTS, aspect_sentiments, discover_topics, extract_aspect_clauses, sentiment, warm_sentiment_cache
 from backend.store import connect
 
 FEATURE_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -102,6 +102,16 @@ def build_workspace_graph(workspace_id: int, workspace: dict[str, Any], records:
 
     aspect_negative_counts: Counter[str] = Counter()
     aspect_evidence: dict[str, list[tuple[str, str]]] = defaultdict(list)
+
+    # Batch-warm all review/discussion aspect clauses once so DistilBERT executes in vectorized batches
+    review_clauses = [
+        cl
+        for rec in records
+        if str(rec.get("kind") or "") in ("review", "discussion", "comment")
+        for _, cl in extract_aspect_clauses(str(rec.get("text") or "")[:450])
+    ]
+    if review_clauses:
+        warm_sentiment_cache(review_clauses)
 
     for rec in records:
         rid = str(rec["id"])

@@ -4,108 +4,452 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MarketMind AI — Autonomous Competitive Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f6f4;
+      --bg: #f4f7f6;
       --surface: #ffffff;
-      --sidebar: #10261f;
-      --sidebar-hover: #1b3b30;
-      --accent: #146c53;
-      --accent-bright: #d4f08e;
-      --text: #15251f;
-      --muted: #5a6d65;
-      --border: #dce3dd;
-      --warn: #b45309;
-      --danger: #b91c1c;
-      --ok: #15803d;
+      --surface-alt: #f8faf9;
+      --sidebar: #0b1b17;
+      --sidebar-2: #112a24;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-bright: #bef264;
+      --indigo: #4f46e5;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
-    a { color: var(--accent); text-decoration: none; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .display {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+    a { color: var(--accent-dark); text-decoration: none; font-weight: 500; }
     a:hover { text-decoration: underline; }
     button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 7px; padding: 8px 13px; font-weight: 500; transition: 0.15s; }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.primary:hover { background: #0f5440; }
-    button.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    input, select, textarea { border: 1px solid #c7d2ca; border-radius: 7px; padding: 8px 10px; background: #fff; color: var(--text); width: 100%; }
-    textarea { min-height: 82px; resize: vertical; }
 
-    /* Auth Gate */
-    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #10261f 0%, #1c4437 100%); }
-    .auth-card { width: 100%; max-width: 440px; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); }
-    .auth-card h1 { margin: 0 0 6px; font-size: 24px; }
-    .auth-tabs { display: flex; gap: 8px; margin: 16px 0; }
-    .auth-tabs button { flex: 1; }
-    .auth-tabs button.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover:not(:disabled) { border-color: #cbd5e1; background: #f8fafc; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    button.primary {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff;
+      border-color: #047857;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+    button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #047857 0%, #065f46 100%); box-shadow: 0 4px 14px rgba(5, 150, 105, 0.34); }
+    button.accent-bright {
+      background: var(--accent-bright);
+      color: #0b1b17;
+      border-color: #a3e635;
+      font-weight: 700;
+    }
+    button.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: #fee2e2; }
+    button.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    button:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
+
+    input, select, textarea {
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 12px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+    textarea { min-height: 88px; resize: vertical; }
+
+    /* Launch Auth Gate */
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(190, 242, 100, 0.12) 0%, transparent 40%),
+        linear-gradient(145deg, #071310 0%, #0d241e 52%, #0f172a 100%);
+      color: #f8fafc;
+    }
+    .auth-hero {
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+    .launch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(190, 242, 100, 0.14);
+      border: 1px solid rgba(190, 242, 100, 0.35);
+      color: #d9f99d;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .launch-dot { width: 8px; height: 8px; border-radius: 999px; background: #bef264; box-shadow: 0 0 10px #bef264; }
+    .auth-hero h1 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.1; margin: 0; color: #fff; }
+    .auth-hero p.lead { font-size: 16px; color: #cbd5e1; max-width: 560px; margin: 0; }
+    .hero-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 6px; }
+    .hero-feat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 12px;
+      padding: 15px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-feat strong { display: block; color: #fff; margin-bottom: 4px; font-size: 13.5px; }
+    .hero-feat span { color: #94a3b8; font-size: 12.5px; }
+    .auth-side { display: grid; place-items: center; padding: 32px; }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .auth-card h2 { margin: 0 0 4px; font-size: 22px; }
+    .auth-tabs { display: flex; gap: 8px; margin: 18px 0; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+    .auth-tabs button { flex: 1; border: 0; background: transparent; color: var(--muted); box-shadow: none; }
+    .auth-tabs button.active { background: #fff; color: var(--text); box-shadow: var(--shadow-sm); }
 
     /* App Shell */
-    .shell { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
-    aside { background: var(--sidebar); color: #e4ede8; display: flex; flex-direction: column; padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-    .brand { padding: 6px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 10px; }
-    .brand strong { font-size: 18px; display: block; color: #fff; }
-    .brand small { color: #a7beb4; font-size: 12px; }
-    .nav-btn { width: 100%; text-align: left; background: transparent; border: 0; color: #d1dfd8; padding: 8px 11px; border-radius: 7px; margin-bottom: 2px; font-size: 13px; }
-    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
-    .nav-btn.active { background: var(--accent-bright); color: #10261f; font-weight: 600; }
-    .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; display: grid; gap: 6px; }
-    .side-footer a { color: #b7d8c9; padding: 3px 8px; display: block; }
+    .shell { display: grid; grid-template-columns: 272px 1fr; min-height: 100vh; }
+    aside {
+      background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-2) 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .brand {
+      padding: 6px 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981 0%, #bef264 100%);
+      color: #071310;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    .brand strong { font-size: 16px; display: block; color: #fff; line-height: 1.2; }
+    .brand small { color: #94a3b8; font-size: 11px; }
+    .nav-group { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: #6ee7b7; opacity: 0.72; padding: 12px 10px 4px; font-weight: 700; }
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: #cbd5e1;
+      padding: 8px 11px;
+      border-radius: 9px;
+      margin-bottom: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: none;
+    }
+    .nav-btn svg { width: 16px; height: 16px; opacity: 0.8; flex-shrink: 0; }
+    .nav-btn:hover:not(:disabled) { background: var(--sidebar-hover); color: #fff; transform: none; box-shadow: none; }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(190, 242, 100, 0.96) 0%, rgba(163, 230, 53, 0.96) 100%);
+      color: #0b1b17;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(190, 242, 100, 0.18);
+    }
+    .nav-btn.active svg { opacity: 1; }
+    .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; display: grid; gap: 4px; }
+    .side-footer a { color: #94a3b8; padding: 5px 10px; border-radius: 7px; display: block; }
+    .side-footer a:hover { background: rgba(255,255,255,0.06); color: #fff; text-decoration: none; }
 
+    /* Topbar & Workspace Header */
     .main-col { display: flex; flex-direction: column; min-width: 0; }
-    header.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    header.topbar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
     .ws-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .ws-bar select { width: auto; min-width: 240px; }
-    main.view { padding: 22px 24px; max-width: 1360px; width: 100%; }
+    .ws-bar .view-title { font-size: 15px; font-weight: 700; font-family: "Plus Jakarta Sans", sans-serif; color: var(--text); }
+    .ws-bar select { width: auto; min-width: 220px; padding: 6px 10px; background: #f8fafc; }
+    .global-search { display: flex; gap: 6px; align-items: center; }
+    .global-search input { width: 240px; padding: 7px 11px; background: #f8fafc; }
+    .user-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 5px; border-radius: 999px; background: #f1f5f9; font-size: 12px; color: var(--text-soft); }
+    .user-avatar { width: 24px; height: 24px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 11px; display: grid; place-items: center; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    main.view { padding: 22px 26px 40px; max-width: 1420px; width: 100%; }
+    .view-header { margin-bottom: 18px; }
+    .view-header h1 { margin: 0 0 3px; font-size: 22px; color: var(--text); }
+    .view-lead { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    /* Hero Banner inside App */
+    .hero-banner {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(190, 242, 100, 0.22) 0%, transparent 45%),
+        linear-gradient(125deg, #0b221c 0%, #113a2f 58%, #0f172a 100%);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-banner h2 { margin: 0 0 6px; font-size: 22px; color: #fff; }
+    .hero-banner p { margin: 0 0 10px; color: #cbd5e1; max-width: 680px; font-size: 13.5px; }
+    .hero-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hero-tag { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; }
+
+    /* Grid, Cards & KPIs */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-card { position: relative; overflow: hidden; padding: 16px 18px; margin-bottom: 0; }
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), #34d399); }
+    .kpi-card.indigo::before { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+    .kpi-card.amber::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .kpi-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark); display: grid; place-items: center; }
+    .kpi { font-size: 28px; font-weight: 800; font-family: "Plus Jakarta Sans", sans-serif; color: var(--text); display: block; line-height: 1.15; }
     .card h2, .card h3 { margin: 0 0 10px; font-size: 16px; }
-    .kpi { font-size: 28px; font-weight: 700; color: var(--sidebar); display: block; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-head h2, .card-head h3 { margin: 0; }
     .muted { color: var(--muted); font-size: 12.5px; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #e8f1ec; color: #164e3d; margin-right: 4px; }
-    .pill.warn { background: #fef3c7; color: #92400e; }
-    .pill.danger { background: #fee2e2; color: #991b1b; }
-    .pill.hist { background: #ede9fe; color: #5b21b6; }
-    .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; border: 1px solid; }
+
+    /* Product Showcase Cards */
+    .product-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+    .product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+    .product-title { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.35; }
+    .product-price { font-size: 16px; font-weight: 700; color: var(--accent-dark); font-family: "Plus Jakarta Sans", sans-serif; }
+    .star-pill { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+    /* Launchpad Steps */
+    .steps-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .step-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-box.done { border-color: #a7f3d0; background: linear-gradient(180deg, #ffffff 0%, #f0fdf7 100%); }
+    .step-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: var(--text); margin-right: 6px; }
+    .step-box.done .step-num { background: var(--accent); color: #fff; }
+
+    /* Pills & Banners */
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #ecfdf5; color: #065f46; border: 1px solid #d1fae5; margin-right: 4px; }
+    .pill.warn { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .pill.danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .pill.hist { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .banner { padding: 12px 15px; border-radius: 10px; margin-bottom: 14px; border: 1px solid; font-size: 13.5px; }
     .banner.error { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
     .banner.info { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .banner.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+    /* Tables & Forms */
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { background: #f8faf8; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:hover td { background: #f8fafc; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .field { margin-bottom: 11px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    pre.code { background: #f6f8f6; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; max-height: 380px; white-space: pre-wrap; font-size: 12px; }
-    svg.kg-canvas { width: 100%; height: 460px; background: #fafcfa; border: 1px solid var(--border); border-radius: 10px; }
-    @media (max-width: 900px) {
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 5px; }
+    pre.code { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px; overflow: auto; max-height: 380px; white-space: pre-wrap; font-size: 12px; }
+    .md-view { background: #fcfdfd; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; max-height: 460px; overflow: auto; }
+    .md-view h1, .md-view h2, .md-view h3 { margin: 12px 0 6px; font-size: 15px; color: var(--text); }
+    .md-view ul { margin: 4px 0 10px 18px; padding: 0; }
+
+    /* Bars, Gauges & Charts */
+    .bar-track { width: 100%; height: 9px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: flex; }
+    .bar-pos { background: linear-gradient(90deg, #10b981, #16a34a); height: 100%; }
+    .bar-neg { background: linear-gradient(90deg, #f87171, #dc2626); height: 100%; }
+    .bar-accent { background: linear-gradient(90deg, #059669, #34d399); height: 100%; border-radius: 999px; }
+    .pipeline-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
+    .stage-node { border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; background: #f8fafc; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .stage-node.done { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    svg.kg-canvas { width: 100%; height: 480px; background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%); border: 1px solid var(--border); border-radius: 12px; }
+
+    /* Modal Detail Drawer */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(3px); z-index: 100; display: flex; justify-content: flex-end; }
+    .modal-panel { width: min(700px, 100vw); height: 100vh; background: #fff; overflow-y: auto; padding: 24px 26px; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25); animation: slideIn 0.16s ease-out; }
+    @keyframes slideIn { from { transform: translateX(24px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; }
+    .loading-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-bright), var(--indigo)); z-index: 200; animation: pulseBar 1.4s infinite linear; }
+    @keyframes pulseBar { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+    @media (max-width: 980px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-hero { padding: 32px 24px 12px; }
       .shell { grid-template-columns: 1fr; }
       aside { height: auto; position: static; }
+      .global-search input { width: 150px; }
     }
   </style>
 </head>
 <body>
   <div id="root"></div>
   <script>
-    const NAV = [
-      'Executive Overview',
-      'Business Workspace',
-      'Competitor Intelligence',
-      'Product Intelligence',
-      'Customer Intelligence',
-      'Market Trends',
-      'Market Opportunity Explorer',
-      'Autonomous Deep Research',
-      'Agent Operations Centre',
-      'Market Knowledge Graph',
-      'Decision Intelligence Lab',
-      'Reports',
-      'Monitoring and Alerts',
-      'Data Source Management',
-      'AI Evaluation Centre',
-      'Settings'
+    const ICONS = {
+      overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+      workspace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+      sources: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>',
+      competitor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      product: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+      customer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>',
+      opportunity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+      research: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+      ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>',
+      graph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>',
+      lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-4.5 8.5A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-2.5L14 9V3"/></svg>',
+      report: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+      alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+      eval: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+      settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>'
+    };
+
+    const NAV_ICON = {
+      'Executive Overview': ICONS.overview,
+      'Business Workspace': ICONS.workspace,
+      'Data Source Management': ICONS.sources,
+      'Competitor Intelligence': ICONS.competitor,
+      'Product Intelligence': ICONS.product,
+      'Customer Intelligence': ICONS.customer,
+      'Market Trends': ICONS.trend,
+      'Market Opportunity Explorer': ICONS.opportunity,
+      'Autonomous Deep Research': ICONS.research,
+      'Agent Operations Centre': ICONS.ops,
+      'Market Knowledge Graph': ICONS.graph,
+      'Decision Intelligence Lab': ICONS.lab,
+      'Reports': ICONS.report,
+      'Monitoring and Alerts': ICONS.alert,
+      'AI Evaluation Centre': ICONS.eval,
+      'Settings': ICONS.settings
+    };
+
+    const NAV_GROUPS = [
+      { label: 'Overview & Setup', items: ['Executive Overview', 'Business Workspace', 'Data Source Management'] },
+      { label: 'Market Explorer', items: ['Competitor Intelligence', 'Product Intelligence', 'Customer Intelligence', 'Market Trends', 'Market Opportunity Explorer'] },
+      { label: 'AI Research & Graph', items: ['Autonomous Deep Research', 'Agent Operations Centre', 'Market Knowledge Graph', 'Decision Intelligence Lab', 'Reports'] },
+      { label: 'Operations & System', items: ['Monitoring and Alerts', 'AI Evaluation Centre', 'Settings'] }
     ];
+
+    const VIEW_HELP = {
+      'Executive Overview': 'Your market command center — competitor leaderboard, product showcase, customer pain points, news highlights, and AI launchpad in one view.',
+      'Business Workspace': 'Configure your company, product category, competitors, geography, and monitored features, or launch an instant pre-populated market workspace.',
+      'Competitor Intelligence': 'Compare competing brands side-by-side and inspect complete brand dossiers covering products, customer reviews, news, and graph relations.',
+      'Product Intelligence': 'Explore the full product catalog with sorting, pagination, card previews, entity resolution clusters, and interactive similarity scoring.',
+      'Customer Intelligence': 'Analyze DistilBERT sentiment distribution, aspect-level pain point gauges, ML complaint clusters, and browse verified customer excerpts.',
+      'Market Trends': 'Track dated observation trajectories over time, discovered TF-IDF market topics, and open-source technology signals.',
+      'Market Opportunity Explorer': 'Uncover evidence-backed Knowledge Graph market gaps, competitor feature coverage matrices, and AI strategic recommendations.',
+      'Autonomous Deep Research': 'Submit any open-ended business question; the LangGraph multi-agent team dynamically plans, retrieves evidence, audits citations, and drafts a report.',
+      'Agent Operations Centre': 'Monitor live agent trace steps, stage progress, memory/CPU telemetry, resident ML models, and the sequential execution queue.',
+      'Market Knowledge Graph': 'Visualize evidence-backed relationships connecting companies, competitors, brands, products, features, complaints, and market opportunities.',
+      'Decision Intelligence Lab': 'Run hybrid semantic + BM25 RAG searches, detect IQR/MAD statistical price anomalies, and inspect Pearson/Spearman correlations.',
+      'Reports': 'Read formatted intelligence briefings in-browser or export persisted Markdown and JSON investigation files.',
+      'Monitoring and Alerts': 'Manage automated monitoring rules, trigger rule sweeps, and test controlled event-driven background investigations.',
+      'Data Source Management': 'Monitor live/cached connector health, run dynamic discovery searches, safely ingest public URLs, and inspect all stored market records.',
+      'AI Evaluation Centre': 'Execute and review measured ML holdout metrics (Macro F1, Recall@10, Entity F1) and 6-architecture comparative agent benchmarks.',
+      'Settings': 'Switch execution profiles (Lightweight for 8 GB laptops vs Advanced), store encrypted Gemini/OpenAI/YouTube keys, and inspect persistence.'
+    };
 
     const state = {
       user: null,
@@ -115,21 +459,32 @@
       wsId: Number(localStorage.getItem('mm_ws_id') || 0),
       view: localStorage.getItem('mm_view') || 'Executive Overview',
       loading: false,
+      loadingMsg: '',
       error: '',
       notice: '',
       cache: {},
       activeInvId: Number(localStorage.getItem('mm_inv_id') || 0),
       pollTimer: null,
       sseSource: null,
-      recordFilter: { q: '', kind: '', page: 1 },
-      productFilter: { q: '', brand: '' },
-      customerFilter: { q: '', sentiment: '', aspect: '' },
+      recordFilter: { q: '', kind: '', source: '', historical: '', page: 1 },
+      productFilter: { q: '', brand: '', sort: 'default', page: 1 },
+      productViewMode: 'grid',
+      customerFilter: { q: '', sentiment: '', aspect: '', page: 1 },
+      selectedBrand: null,
       entityMatchResult: null,
       graphFilter: { node_type: '', q: '', selected: null },
-      labQuery: ''
+      labQuery: '',
+      globalSearchQ: '',
+      modal: null,
+      viewReqId: 0,
+      viewAbort: null
     };
 
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.modal) closeModal();
+    });
 
     async function api(path, opts = {}) {
       const res = await fetch(path, {
@@ -150,11 +505,57 @@
       return res.json();
     }
 
+    async function runAction(label, fn) {
+      state.loading = true;
+      state.loadingMsg = label;
+      state.error = '';
+      render();
+      try {
+        await fn();
+      } catch (err) {
+        state.error = err.message || String(err);
+      } finally {
+        state.loading = false;
+        state.loadingMsg = '';
+        render();
+      }
+    }
+
+    function renderMarkdownSimple(md) {
+      if (!md) return '<p class="muted">No report content yet.</p>';
+      const lines = String(md).split(/\r?\n/);
+      let html = '';
+      let inList = false;
+      const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+      const inline = txt => esc(txt)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { closeList(); continue; }
+        if (line.startsWith('### ')) { closeList(); html += `<h3>${inline(line.slice(4))}</h3>`; }
+        else if (line.startsWith('## ')) { closeList(); html += `<h2>${inline(line.slice(3))}</h2>`; }
+        else if (line.startsWith('# ')) { closeList(); html += `<h1>${inline(line.slice(2))}</h1>`; }
+        else if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${inline(line.slice(2))}</li>`;
+        } else {
+          closeList();
+          html += `<p style="margin:5px 0">${inline(line)}</p>`;
+        }
+      }
+      closeList();
+      return html;
+    }
+
     async function boot() {
       try {
         const me = await api('/api/v2/auth/me');
         state.user = me.user;
         await refreshWorkspaces();
+        await loadViewData(true);
+        return;
       } catch {
         state.user = null;
       }
@@ -178,75 +579,90 @@
       if (!state.user) return;
       const v = state.view;
       const ws = state.wsId;
+      if (state.viewAbort) { try { state.viewAbort.abort(); } catch {} }
+      state.viewAbort = new AbortController();
+      const sig = state.viewAbort.signal;
+      const reqId = ++state.viewReqId;
+      const vapi = p => api(p, { signal: sig });
       state.error = '';
       if (!ws && !['Business Workspace', 'Settings', 'Data Source Management'].includes(v)) { render(); return; }
       if (v === 'Business Workspace' && !ws) { render(); return; }
       state.loading = true;
+      state.loadingMsg = `Loading ${v}...`;
       render();
       try {
-        if (v === 'Executive Overview') state.cache.overview = await api(`/api/v2/workspaces/${ws}/overview`);
-        else if (v === 'Competitor Intelligence') state.cache.competitors = await api(`/api/v2/workspaces/${ws}/competitors`);
+        if (v === 'Executive Overview') state.cache.overview = await vapi(`/api/v2/workspaces/${ws}/overview`);
+        else if (v === 'Competitor Intelligence') {
+          state.cache.competitors = await vapi(`/api/v2/workspaces/${ws}/competitors`);
+          const brands = state.cache.competitors?.brands || [];
+          if (state.selectedBrand && !brands.find(b => b.brand === state.selectedBrand)) state.selectedBrand = null;
+        }
         else if (v === 'Product Intelligence') {
-          const p = new URLSearchParams();
+          const p = new URLSearchParams({ page: state.productFilter.page, page_size: 30, sort: state.productFilter.sort || 'default' });
           if (state.productFilter.q) p.set('q', state.productFilter.q);
           if (state.productFilter.brand) p.set('brand', state.productFilter.brand);
-          state.cache.products = await api(`/api/v2/workspaces/${ws}/products?` + p.toString());
+          state.cache.products = await vapi(`/api/v2/workspaces/${ws}/products?` + p.toString());
         }
         else if (v === 'Customer Intelligence') {
-          const p = new URLSearchParams();
+          const p = new URLSearchParams({ page: state.customerFilter.page, page_size: 25 });
           if (state.customerFilter.q) p.set('q', state.customerFilter.q);
           if (state.customerFilter.sentiment) p.set('sentiment_filter', state.customerFilter.sentiment);
           if (state.customerFilter.aspect) p.set('aspect', state.customerFilter.aspect);
-          state.cache.customers = await api(`/api/v2/workspaces/${ws}/customers?` + p.toString());
+          state.cache.customers = await vapi(`/api/v2/workspaces/${ws}/customers?` + p.toString());
         }
-        else if (v === 'Market Trends') state.cache.trends = await api(`/api/v2/workspaces/${ws}/trends`);
-        else if (v === 'Market Opportunity Explorer') state.cache.opportunities = await api(`/api/v2/workspaces/${ws}/opportunities`);
+        else if (v === 'Market Trends') state.cache.trends = await vapi(`/api/v2/workspaces/${ws}/trends`);
+        else if (v === 'Market Opportunity Explorer') state.cache.opportunities = await vapi(`/api/v2/workspaces/${ws}/opportunities`);
         else if (v === 'Autonomous Deep Research' || v === 'Agent Operations Centre' || v === 'Reports') {
-          state.cache.investigations = await api(`/api/v2/workspaces/${ws}/investigations`);
+          state.cache.investigations = await vapi(`/api/v2/workspaces/${ws}/investigations`);
           const list = state.cache.investigations.investigations || [];
           if (!state.activeInvId && list[0]) state.activeInvId = list[0].id;
           if (state.activeInvId) {
-            try { state.cache.activeInv = await api(`/api/v2/investigations/${state.activeInvId}`); } catch { state.cache.activeInv = list[0] || null; }
+            try { state.cache.activeInv = await vapi(`/api/v2/investigations/${state.activeInvId}`); } catch (e) { if (e.name !== 'AbortError') state.cache.activeInv = list[0] || null; else throw e; }
           }
           if (v === 'Agent Operations Centre') {
-            try { state.cache.runtime = await api('/api/v2/runtime/metrics'); } catch {}
+            try { state.cache.runtime = await vapi('/api/v2/runtime/metrics'); } catch (e) { if (e.name === 'AbortError') throw e; }
           }
         }
         else if (v === 'Market Knowledge Graph') {
           const params = new URLSearchParams();
           if (state.graphFilter.node_type) params.set('node_type', state.graphFilter.node_type);
           if (state.graphFilter.q) params.set('q', state.graphFilter.q);
-          state.cache.graph = await api(`/api/v2/workspaces/${ws}/graph?` + params.toString());
+          state.cache.graph = await vapi(`/api/v2/workspaces/${ws}/graph?` + params.toString());
         }
         else if (v === 'Decision Intelligence Lab') {
           const params = new URLSearchParams();
           if (state.labQuery) params.set('q', state.labQuery);
-          state.cache.lab = await api(`/api/v2/workspaces/${ws}/lab?` + params.toString());
+          state.cache.lab = await vapi(`/api/v2/workspaces/${ws}/lab?` + params.toString());
         }
         else if (v === 'Monitoring and Alerts') {
-          state.cache.rules = await api(`/api/v2/workspaces/${ws}/monitoring/rules`);
-          state.cache.alerts = await api(`/api/v2/workspaces/${ws}/alerts`);
+          state.cache.rules = await vapi(`/api/v2/workspaces/${ws}/monitoring/rules`);
+          state.cache.alerts = await vapi(`/api/v2/workspaces/${ws}/alerts`);
         }
         else if (v === 'Data Source Management') {
-          state.cache.connectors = await api('/api/v2/connectors');
+          state.cache.connectors = await vapi('/api/v2/connectors');
           if (ws) {
             const p = new URLSearchParams({ page: state.recordFilter.page, page_size: 20 });
             if (state.recordFilter.kind) p.set('kind', state.recordFilter.kind);
+            if (state.recordFilter.source) p.set('source', state.recordFilter.source);
+            if (state.recordFilter.historical) p.set('historical', state.recordFilter.historical);
             if (state.recordFilter.q) p.set('q', state.recordFilter.q);
-            state.cache.records = await api(`/api/v2/workspaces/${ws}/records?` + p.toString());
+            state.cache.records = await vapi(`/api/v2/workspaces/${ws}/records?` + p.toString());
           }
         }
         else if (v === 'AI Evaluation Centre') {
-          state.cache.evaluations = await api('/api/v2/evaluations');
+          state.cache.evaluations = await vapi('/api/v2/evaluations');
         }
         else if (v === 'Settings') {
-          state.cache.credentials = await api('/api/v2/settings/credentials');
-          state.cache.system = await api('/api/v2/settings/system');
+          state.cache.credentials = await vapi('/api/v2/settings/credentials');
+          state.cache.system = await vapi('/api/v2/settings/system');
         }
       } catch (err) {
+        if (err.name === 'AbortError' || reqId !== state.viewReqId) return;
         state.error = err.message;
       } finally {
+        if (reqId !== state.viewReqId) return;
         state.loading = false;
+        state.loadingMsg = '';
         render();
         managePolling();
       }
@@ -298,42 +714,184 @@
           }, 1200);
         }
       }
+      if (state.view === 'AI Evaluation Centre' && (state.cache.evaluations?.runs || []).some(r => r.status === 'running')) {
+        state.pollTimer = setInterval(async () => {
+          try {
+            const evals = await api('/api/v2/evaluations');
+            state.cache.evaluations = evals;
+            if (!(evals.runs || []).some(r => r.status === 'running')) {
+              clearInterval(state.pollTimer); state.pollTimer = null;
+              state.notice = 'Benchmark evaluation suite completed.';
+            }
+            render();
+          } catch {}
+        }, 2500);
+      }
     }
 
     function setView(v) {
       state.view = v;
+      state.modal = null;
       localStorage.setItem('mm_view', v);
-      loadViewData(true);
+      return loadViewData(true);
+    }
+
+    async function inspectRecord(encodedId) {
+      const recordId = decodeURIComponent(String(encodedId || ''));
+      if (!state.wsId || !recordId) return;
+      const reqId = Date.now() + Math.random();
+      state.modal = { type: 'record', reqId, loading: true, title: 'Loading Market Record Details...', data: null };
+      render();
+      try {
+        const res = await api(`/api/v2/workspaces/${state.wsId}/records/${encodeURIComponent(recordId)}`);
+        if (!state.modal || state.modal.reqId !== reqId) return;
+        state.modal = { type: 'record', reqId, loading: false, title: res.record.title || recordId, data: res };
+      } catch (err) {
+        if (!state.modal || state.modal.reqId !== reqId) return;
+        state.modal = { type: 'error', reqId, loading: false, title: 'Could Not Load Record', data: err.message };
+      }
+      render();
+    }
+
+    async function runGlobalSearch(q) {
+      const query = String(q || '').trim();
+      if (!state.wsId || !query) return;
+      state.globalSearchQ = query;
+      const reqId = Date.now() + Math.random();
+      state.modal = { type: 'search', reqId, loading: true, title: `Searching market for "${query}"...`, data: null };
+      render();
+      try {
+        const res = await api(`/api/v2/workspaces/${state.wsId}/records?q=${encodeURIComponent(query)}&page_size=30`);
+        if (!state.modal || state.modal.reqId !== reqId) return;
+        state.modal = { type: 'search', reqId, loading: false, title: `Market Search: "${query}" (${res.total} match${res.total===1?'':'es'})`, data: res };
+      } catch (err) {
+        if (!state.modal || state.modal.reqId !== reqId) return;
+        state.modal = { type: 'error', reqId, loading: false, title: 'Search Failed', data: err.message };
+      }
+      render();
+    }
+
+    function closeModal() {
+      state.modal = null;
+      render();
+    }
+
+    function renderModal() {
+      const m = state.modal;
+      if (!m) return '';
+      let body = '';
+      if (m.loading) {
+        body = '<p class="muted">Fetching full details and provenance...</p>';
+      } else if (m.type === 'error') {
+        body = `<div class="banner error">${esc(m.data)}</div>`;
+      } else if (m.type === 'search') {
+        const recs = m.data?.records || [];
+        body = recs.length ? recs.map(r => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+            <div class="row-actions" style="justify-content:space-between">
+              <div><span class="pill">${esc(r.kind)}</span> ${r.historical?'<span class="pill hist">Historical</span>':''} <strong>${esc(r.title)}</strong></div>
+              <button class="sm primary" onclick="inspectRecord('${encodeURIComponent(String(r.id))}')">View Full Details</button>
+            </div>
+            <div class="muted" style="margin:4px 0">${esc(r.brand ? r.brand + ' · ' : '')}${esc(r.source)} · ${esc(r.date || 'undated')}${r.price != null ? ` · ${esc(r.currency||'')} ${r.price}` : ''}${r.rating != null ? ` · ★ ${r.rating}` : ''}</div>
+            <div style="font-size:13px">${esc(String(r.text || '').slice(0, 220))}</div>
+          </div>`).join('') : '<p class="muted">No matching records found. Sync your workspace or try a broader term.</p>';
+      } else if (m.type === 'record') {
+        const r = m.data.record;
+        const rels = m.data.kg_relations || [];
+        const related = m.data.related_records || [];
+        const skipExtra = new Set(['id','workspace_id','source','source_name','source_url','url','kind','title','text','brand','competitor','product_id','price','currency','price_status','rating','geography','date','historical','sentiment_label','evidence_type','source_locator','source_sha256','retrieved_at']);
+        const extras = Object.entries(r).filter(([k, v]) => !skipExtra.has(k) && v !== null && v !== '' && !(Array.isArray(v) && !v.length));
+        body = `
+          <div class="row-actions" style="margin-bottom:12px">
+            <span class="pill">${esc(r.kind)}</span>
+            ${r.brand ? `<span class="pill">${esc(r.brand)}</span>` : ''}
+            ${r.historical ? '<span class="pill hist">Historical Snapshot</span>' : '<span class="pill">Dated / Observed</span>'}
+            <span class="pill">${esc(r.source)}</span>
+          </div>
+          <div class="kv-grid">
+            <div><span class="muted">Price</span><br><strong>${r.price != null ? `${esc(r.currency||'')} ${r.price}` : '—'}</strong>${r.price_status ? `<div class="muted">${esc(r.price_status)}</div>` : ''}</div>
+            <div><span class="muted">Rating</span><br><strong>${r.rating != null ? `★ ${r.rating}` : '—'}</strong></div>
+            <div><span class="muted">Date / Geography</span><br><strong>${esc(r.date || 'undated')}</strong><div class="muted">${esc(r.geography || 'Global')}</div></div>
+            <div><span class="muted">Retrieved</span><br><strong class="mono">${esc((r.retrieved_at || '').slice(0,19).replace('T',' '))}</strong></div>
+          </div>
+          <h4>Full Content / Description</h4>
+          <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;white-space:pre-wrap;margin-bottom:14px">${esc(r.text || 'No additional body text stored for this record.')}</div>
+          <div class="row-actions" style="margin-bottom:16px">
+            ${r.url ? `<a class="pill" style="padding:6px 12px" href="${esc(r.url)}" target="_blank" rel="noopener">Open Original Source ↗</a>` : ''}
+            ${r.source_sha256 ? `<span class="muted mono">SHA-256: ${esc(r.source_sha256.slice(0,16))}…</span>` : ''}
+          </div>
+          ${extras.length ? `<h4>Normalized Attributes</h4><pre class="code" style="max-height:170px">${esc(JSON.stringify(Object.fromEntries(extras), null, 2))}</pre>` : ''}
+          ${rels.length ? `<h4>Knowledge Graph Connections (${rels.length})</h4><ul>${rels.map(g => `<li><span class="pill">${esc(g.source_type)}</span> <strong>${esc(g.source)}</strong> → <code>${esc(g.relation)}</code> → <span class="pill">${esc(g.target_type)}</span> <strong>${esc(g.target)}</strong></li>`).join('')}</ul>` : ''}
+          ${related.length ? `<h4>Related Records for ${esc(r.brand || 'Entity')}</h4>${related.map(o => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center"><div><span class="pill">${esc(o.kind)}</span> <strong>${esc(o.title)}</strong> <span class="muted">${esc(o.source)}</span></div><button class="sm" onclick="inspectRecord('${encodeURIComponent(String(o.id))}')">Inspect</button></div>`).join('')}` : ''}
+        `;
+      }
+      return `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-panel">
+            <div class="modal-head">
+              <div><h2 style="margin:0">${esc(m.title)}</h2></div>
+              <button onclick="closeModal()">Close ✕</button>
+            </div>
+            ${body}
+          </div>
+        </div>`;
     }
 
     function renderAuth() {
       return `
         <div class="auth-wrap">
-          <div class="auth-card">
-            <h1>MarketMind AI</h1>
-            <p class="muted">Autonomous Multi-Agent Competitive Intelligence Platform</p>
-            <div class="auth-tabs">
-              <button class="${state.authMode === 'login' ? 'active' : ''}" onclick="state.authMode='login';state.authError='';render()">Sign In</button>
-              <button class="${state.authMode === 'register' ? 'active' : ''}" onclick="state.authMode='register';state.authError='';render()">Create Account</button>
+          <section class="auth-hero">
+            <div class="launch-badge"><span class="launch-dot"></span> MarketMind AI V2 · Autonomous Market Intelligence</div>
+            <h1>Turn live market signals into verified strategic action.</h1>
+            <p class="lead">A multi-agent competitive intelligence platform combining real product catalogs, DistilBERT aspect sentiment, Qdrant hybrid RAG, Knowledge Graphs, and LangGraph verification loops.</p>
+            <div class="hero-features">
+              <div class="hero-feat">
+                <strong>Multi-Agent Deep Research</strong>
+                <span>Dynamic planning, source acquisition, citation auditing, and self-correcting loops via LangGraph.</span>
+              </div>
+              <div class="hero-feat">
+                <strong>360° Competitor &amp; Product Radar</strong>
+                <span>Track brands, specs, historical pricing, entity clusters, and competitor feature gaps in one workspace.</span>
+              </div>
+              <div class="hero-feat">
+                <strong>Evidence-Backed Knowledge Graph</strong>
+                <span>Every product, complaint, trend, and opportunity links directly to archived SHA-256 provenance.</span>
+              </div>
             </div>
-            ${state.authError ? `<div class="banner error">${esc(state.authError)}</div>` : ''}
-            <form id="authForm">
-              ${state.authMode === 'register' ? `<div class="field"><label>Full Name</label><input name="name" required placeholder="Alex Rivera" /></div>` : ''}
-              <div class="field"><label>Work Email</label><input name="email" type="email" required placeholder="analyst@company.com" /></div>
-              <div class="field"><label>Password (min 8 chars)</label><input name="password" type="password" minlength="8" required /></div>
-              <button class="primary" style="width:100%;margin-top:6px">${state.authMode === 'login' ? 'Sign In' : 'Create Account'}</button>
-            </form>
-            <p class="muted" style="margin-top:14px">Workspaces and investigation histories are strictly isolated per authenticated account.</p>
-          </div>
+          </section>
+          <section class="auth-side">
+            <div class="auth-card">
+              <h2>${state.authMode === 'login' ? 'Welcome back' : 'Launch your workspace'}</h2>
+              <p class="muted">Sign in or create an isolated analyst workspace.</p>
+              <div class="auth-tabs">
+                <button class="${state.authMode === 'login' ? 'active' : ''}" onclick="state.authMode='login';state.authError='';render()">Sign In</button>
+                <button class="${state.authMode === 'register' ? 'active' : ''}" onclick="state.authMode='register';state.authError='';render()">Create Account</button>
+              </div>
+              ${state.authError ? `<div class="banner error">${esc(state.authError)}</div>` : ''}
+              <form id="authForm">
+                ${state.authMode === 'register' ? `<div class="field"><label>Full Name</label><input name="name" required placeholder="Alex Rivera" /></div>` : ''}
+                <div class="field"><label>Work Email</label><input name="email" type="email" required placeholder="analyst@company.com" /></div>
+                <div class="field"><label>Password (min 8 chars)</label><input name="password" type="password" minlength="8" required placeholder="••••••••" /></div>
+                <button class="primary" style="width:100%;margin-top:8px;padding:11px 16px">${state.authMode === 'login' ? 'Sign In' : 'Create Account'}</button>
+              </form>
+              <p class="muted" style="margin-top:14px;text-align:center">Workspaces, credentials, and reports are encrypted and strictly isolated per account.</p>
+            </div>
+          </section>
         </div>`;
     }
 
     function renderNoWorkspacePrompt() {
       return `
-        <div class="card">
-          <h2>Create Your First Business Workspace</h2>
-          <p class="muted">Enter your company, product category, competitors, and target market to activate autonomous intelligence acquisition and multi-agent research.</p>
-          <button class="primary" onclick="setView('Business Workspace')">Configure Business Workspace</button>
+        <div class="hero-banner">
+          <div>
+            <div class="launch-badge" style="margin-bottom:10px"><span class="launch-dot"></span> Ready to Launch</div>
+            <h2>Create Your Market Intelligence Workspace</h2>
+            <p>Load our Wireless Earbuds Competitive Intelligence benchmark (real product catalogs, customer discussions, newsrooms, Knowledge Graph &amp; Qdrant RAG) in one click, or configure your own market.</p>
+            <div class="row-actions" style="margin-top:14px">
+              <button class="accent-bright" onclick="quickStartWorkspace()">Quick Start: Create &amp; Load Market Data Now</button>
+              <button onclick="setView('Business Workspace')" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25)">Configure Custom Workspace</button>
+            </div>
+          </div>
         </div>`;
     }
 
@@ -341,36 +899,171 @@
       const d = state.cache.overview;
       if (!d) return '<p class="muted">Loading workspace overview...</p>';
       const k = d.kpis;
+      const ms = d.market_snapshot || {};
+      const hasData = k.total_records > 0;
+      const hasInv = k.investigations > 0;
+      const ws = d.workspace || {};
+      const sourceEntries = Object.entries(d.sources || {}).sort((a, b) => b[1] - a[1]);
+      const maxSource = sourceEntries.length ? Math.max(...sourceEntries.map(e => e[1])) : 1;
+
       return `
-        <div class="grid">
-          <div class="card"><span class="kpi">${k.total_records}</span><span class="muted">Verified &amp; Normalized Records</span></div>
-          <div class="card"><span class="kpi">${k.products}</span><span class="muted">Tracked Products &amp; Models</span></div>
-          <div class="card"><span class="kpi">${k.reviews_and_discussions}</span><span class="muted">Customer Reviews &amp; Discussions</span></div>
-          <div class="card"><span class="kpi">${k.investigations}</span><span class="muted">Autonomous Investigations</span></div>
-          <div class="card"><span class="kpi">${k.kg_nodes} / ${k.kg_edges}</span><span class="muted">Knowledge Graph Nodes / Edges</span></div>
-          <div class="card"><span class="kpi">${k.open_alerts}</span><span class="muted">Unacknowledged Alerts</span></div>
+        <div class="hero-banner">
+          <div>
+            <div class="launch-badge" style="margin-bottom:8px"><span class="launch-dot"></span> Active Workspace · ${esc(ws.target_market || 'Global')}</div>
+            <h2>${esc(ws.name || 'MarketMind Workspace')}</h2>
+            <p>${esc(ws.business_objectives || 'Autonomous competitive tracking across products, pricing, sentiment, and emerging opportunities.')}</p>
+            <div class="hero-tags">
+              ${(ws.competitors || []).slice(0, 6).map(c => `<span class="hero-tag">${esc(typeof c === 'string' ? c : c.name)}</span>`).join('')}
+              ${(ws.monitored_features || []).slice(0, 5).map(f => `<span class="hero-tag"># ${esc(f)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="accent-bright" onclick="syncWorkspace(true)">${hasData ? 'Refresh Market Corpus' : 'Sync All Market Sources Now'}</button>
+            <button onclick="setView('Autonomous Deep Research')" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25)">Run AI Research →</button>
+          </div>
         </div>
+
+        <div class="steps-bar">
+          <div class="step-box done">
+            <div><span class="step-num">1</span><strong>Workspace Configured</strong></div>
+            <span class="muted">${esc(ws.product_category)} · ${esc(ws.target_market)}</span>
+            <button class="sm" onclick="setView('Business Workspace')">Edit Workspace</button>
+          </div>
+          <div class="step-box ${hasData ? 'done' : ''}">
+            <div><span class="step-num">2</span><strong>Market Data (${k.total_records} records)</strong></div>
+            <span class="muted">${hasData ? `${k.products} products · ${k.reviews_and_discussions} customer voices · ${k.news_and_announcements} news` : 'No data synced yet. Sync now to unlock all views.'}</span>
+            <button class="sm ${hasData ? '' : 'primary'}" onclick="syncWorkspace(true)">${hasData ? 'Re-Sync Sources' : 'Sync All Market Sources Now'}</button>
+          </div>
+          <div class="step-box ${hasInv ? 'done' : ''}">
+            <div><span class="step-num">3</span><strong>Autonomous AI Research (${k.investigations})</strong></div>
+            <span class="muted">${hasInv ? 'Verified briefs and downloadable reports ready.' : 'Submit any unseen strategic question to our agents.'}</span>
+            <button class="sm ${hasData && !hasInv ? 'primary' : ''}" onclick="setView('Autonomous Deep Research')">${hasInv ? 'Inspect AI Research' : 'Start AI Deep Research'}</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card kpi-card"><div class="kpi-top"><span class="muted">Verified &amp; Normalized Records</span><span class="kpi-icon">${ICONS.sources}</span></div><span class="kpi">${k.total_records}</span></div>
+          <div class="card kpi-card indigo"><div class="kpi-top"><span class="muted">Tracked Products &amp; Models</span><span class="kpi-icon">${ICONS.product}</span></div><span class="kpi">${k.products}</span></div>
+          <div class="card kpi-card"><div class="kpi-top"><span class="muted">Customer Reviews &amp; Discussions</span><span class="kpi-icon">${ICONS.customer}</span></div><span class="kpi">${k.reviews_and_discussions}</span></div>
+          <div class="card kpi-card indigo"><div class="kpi-top"><span class="muted">Autonomous Investigations</span><span class="kpi-icon">${ICONS.research}</span></div><span class="kpi">${k.investigations}</span></div>
+          <div class="card kpi-card"><div class="kpi-top"><span class="muted">Knowledge Graph Nodes / Edges</span><span class="kpi-icon">${ICONS.graph}</span></div><span class="kpi">${k.kg_nodes} / ${k.kg_edges}</span></div>
+          <div class="card kpi-card amber"><div class="kpi-top"><span class="muted">Unacknowledged Alerts</span><span class="kpi-icon">${ICONS.alert}</span></div><span class="kpi">${k.open_alerts}</span></div>
+        </div>
+
+        ${hasData ? `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Competitor Market Leaderboard</h3>
+                <button class="sm" onclick="setView('Competitor Intelligence')">All Competitors →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Brand</th><th>Products</th><th>Reviews</th><th>Median Historical INR</th><th>Rating</th></tr></thead>
+                  <tbody>
+                    ${(ms.top_brands || []).map(b => `
+                      <tr>
+                        <td><a href="javascript:void(0)" onclick="state.selectedBrand=decodeURIComponent('${encodeURIComponent(String(b.brand))}');setView('Competitor Intelligence')"><strong>${esc(b.brand)}</strong></a></td>
+                        <td>${b.products}</td>
+                        <td>${b.reviews}</td>
+                        <td>${b.median_historical_inr != null ? `<span class="pill hist">Hist</span> ₹${b.median_historical_inr}` : '—'}</td>
+                        <td>${b.avg_rating != null ? `<span class="star-pill">★ ${b.avg_rating}</span>` : '—'}</td>
+                      </tr>`).join('') || '<tr><td colspan="5" class="muted">No brands parsed yet.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Verified Source Coverage (${sourceEntries.length} feeds)</h3>
+                <button class="sm" onclick="setView('Data Source Management')">Manage Feeds →</button>
+              </div>
+              ${sourceEntries.map(([s, c]) => `
+                <div style="margin-bottom:10px">
+                  <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+                    <strong>${esc(s)}</strong><span class="mono">${c} records</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-accent" style="width:${Math.max(4, Math.round((c / maxSource) * 100))}%"></div></div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Featured Product Showcase</h3>
+              <button class="sm" onclick="setView('Product Intelligence')">Browse All ${k.products} Products →</button>
+            </div>
+            <div class="grid-3" style="margin-bottom:0">
+              ${(ms.top_products || []).slice(0, 6).map(p => `
+                <div class="product-card">
+                  <div>
+                    <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+                      <span class="pill">${esc(p.brand || 'Audio')}</span>
+                      ${p.rating != null ? `<span class="star-pill">★ ${p.rating}</span>` : ''}
+                    </div>
+                    <div class="product-title">${esc(p.title.slice(0, 72))}</div>
+                    <div class="muted" style="margin-top:5px">${esc(p.snippet || p.source)}</div>
+                  </div>
+                  <div class="row-actions" style="justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
+                    <span class="product-price">${p.price != null ? `${esc(p.currency||'')} ${p.price}` : 'Spec Profile'} ${p.historical ? '<span class="pill hist">Hist</span>' : ''}</span>
+                    <button class="sm primary" onclick="inspectRecord('${encodeURIComponent(String(p.id))}')">Details</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Recent Customer Feedback &amp; Pain Points</h3>
+                <button class="sm" onclick="setView('Customer Intelligence')">Customer Insights →</button>
+              </div>
+              ${(ms.recent_discussions || []).map(c => `
+                <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+                  <div class="row-actions" style="justify-content:space-between">
+                    <span class="pill">${esc(c.source)}</span>
+                    <button class="sm" onclick="inspectRecord('${encodeURIComponent(String(c.id))}')">Full Quote</button>
+                  </div>
+                  <div style="margin-top:5px;font-size:13px">${esc(c.snippet)}</div>
+                </div>`).join('') || '<p class="muted">No customer reviews synced.</p>'}
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Latest News &amp; Strategic Highlights</h3>
+                <button class="sm" onclick="setView('Market Opportunity Explorer')">Opportunities →</button>
+              </div>
+              ${(ms.top_recommendations || []).length ? `<div class="banner info" style="margin-bottom:10px"><strong>Latest AI Recommendation:</strong> ${esc(ms.top_recommendations[0].action)}</div>` : ''}
+              ${(ms.recent_news || []).map(n => `
+                <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                  <div>
+                    <span class="pill">${esc(n.source)}</span> <span class="muted">${esc(n.date || 'undated')}</span>
+                    <div><strong>${esc(n.title)}</strong></div>
+                  </div>
+                  <button class="sm" onclick="inspectRecord('${encodeURIComponent(String(n.id))}')">Read</button>
+                </div>`).join('') || '<p class="muted">No news collected yet.</p>'}
+            </div>
+          </div>
+        ` : ''}
+
         <div class="grid-2">
           <div class="card">
-            <h3>Hybrid AI Runtime &amp; Models</h3>
+            <h3>Hybrid AI Runtime &amp; Hardware Profile</h3>
             <p><span class="pill">Profile: ${esc(d.ai_runtime.profile || 'lightweight')}</span>
                <span class="pill">LLM: ${esc(d.ai_runtime.llm_provider)}</span>
-               ${d.ai_runtime.llm_model ? `<span class="pill">${esc(d.ai_runtime.llm_model)}</span>` : ''}</p>
+               ${d.ai_runtime.llm_model ? `<span class="pill mono">${esc(d.ai_runtime.llm_model)}</span>` : ''}</p>
             <p><span class="pill ${d.ai_runtime.embedding_loaded ? '' : 'warn'}">Embeddings: ${d.ai_runtime.embedding_loaded ? 'all-MiniLM-L6-v2 (lazy)' : 'BM25 fallback'}</span>
                <span class="pill ${d.ai_runtime.sentiment_loaded ? '' : 'warn'}">Sentiment: ${d.ai_runtime.sentiment_loaded ? 'DistilBERT (lazy)' : 'NB/unavailable'}</span></p>
-            ${d.ai_runtime.memory ? `<p class="muted">Process RSS: <strong>${d.ai_runtime.memory.process_rss_mb ?? '—'} MB</strong> (Peak: ${d.ai_runtime.memory.process_peak_mb ?? '—'} MB) ${d.ai_runtime.memory.container_mem_pct != null ? `· Container: ${d.ai_runtime.memory.container_mem_mb}/${d.ai_runtime.memory.container_limit_mb} MB (${d.ai_runtime.memory.container_mem_pct}%)` : ''}</p>` : ''}
+            ${d.ai_runtime.memory ? `<p class="muted">Process RSS: <strong>${d.ai_runtime.memory.process_rss_mb ?? '—'} MB</strong> (Peak: ${d.ai_runtime.memory.process_peak_mb ?? '—'} MB)</p>` : ''}
             ${!d.ai_runtime.provider_status?.gemini_configured ? `<div class="banner info">No Gemini API key configured; using ${esc(d.ai_runtime.llm_provider)}. Add <code>GEMINI_API_KEY</code> or save a Gemini key in Settings for cloud inference.</div>` : ''}
-            <h3>Source Distribution</h3>
-            ${Object.entries(d.sources).length ? Object.entries(d.sources).map(([s, c]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>${esc(s)}</span><strong>${c}</strong></div>`).join('') : '<p class="muted">No records ingested yet. Open Data Source Management to sync sources.</p>'}
           </div>
           <div class="card">
             <h3>Recent Investigations</h3>
             ${(d.recent_investigations || []).length ? d.recent_investigations.map(i => `
-              <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <div style="padding:9px 0;border-bottom:1px solid var(--border)">
                 <div><strong>#${i.id}</strong> <span class="pill">${esc(i.status)}</span> <span class="pill">${esc(i.trigger_type)}</span></div>
                 <div style="margin:4px 0">${esc(i.objective)}</div>
                 <div class="row-actions">
-                  <button onclick="state.activeInvId=${i.id};setView('Autonomous Deep Research')">Inspect</button>
+                  <button class="sm" onclick="state.activeInvId=${i.id};setView('Autonomous Deep Research')">Inspect</button>
                   <a href="/api/v2/investigations/${i.id}/report">Download MD</a>
                 </div>
               </div>`).join('') : '<p class="muted">No investigations executed yet.</p>'}
@@ -395,20 +1088,21 @@
               <div class="field"><label>Business Objectives</label><textarea name="business_objectives">${esc(ws?.business_objectives || 'Identify recurring customer complaints in budget wireless earbuds, compare competitor offerings, and uncover underserved demands.')}</textarea></div>
               <div class="row-actions">
                 ${ws ? `<button type="submit" class="primary">Save Workspace Changes</button>` : ''}
-                <button type="button" class="${ws ? '' : 'primary'}" onclick="createNewWorkspace()">Create New Workspace</button>
+                <button type="button" class="${ws ? '' : 'primary'}" onclick="createNewWorkspace(false)">Create New Workspace</button>
+                <button type="button" class="primary" onclick="createNewWorkspace(true)">Create &amp; Load Market Data</button>
               </div>
             </form>
           </div>
           <div class="card">
             <h2>Your Workspaces (${state.workspaces.length})</h2>
             ${state.workspaces.length ? state.workspaces.map(w => `
-              <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;${w.id===state.wsId?'border-color:var(--accent);background:#f3faf6':''}">
+              <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;${w.id===state.wsId?'border-color:var(--accent);background:#f0fdf7':''}">
                 <div class="row-actions" style="justify-content:space-between">
                   <strong>${esc(w.name)}</strong>
-                  <button onclick="state.wsId=${w.id};localStorage.setItem('mm_ws_id','${w.id}');loadViewData(true)">${w.id===state.wsId?'Active':'Select'}</button>
+                  <button class="sm ${w.id===state.wsId?'primary':''}" onclick="state.wsId=${w.id};localStorage.setItem('mm_ws_id','${w.id}');setView('Executive Overview')">${w.id===state.wsId?'Active':'Select'}</button>
                 </div>
-                <div class="muted">${esc(w.product_category)} · ${esc(w.target_market)} · Competitors: ${esc((w.competitors||[]).join(', '))}</div>
-              </div>`).join('') : '<p class="muted">No workspaces created yet.</p>'}
+                <div class="muted" style="margin-top:4px">${esc(w.product_category)} · ${esc(w.target_market)} · Competitors: ${esc((w.competitors||[]).join(', '))}</div>
+              </div>`).join('') : '<p class="muted">No workspaces created yet. Fill the form on the left and click "Create & Load Market Data".</p>'}
           </div>
         </div>`;
     }
@@ -416,33 +1110,73 @@
     function renderCompetitors() {
       const d = state.cache.competitors;
       if (!d) return '<p class="muted">Loading competitor intelligence...</p>';
+      const brands = d.brands || [];
+      const sel = brands.find(b => b.brand === state.selectedBrand) || null;
       return `
         <div class="card">
-          <h3>Brand &amp; Competitor Matrix</h3>
-          <p class="muted">Historical catalog INR medians are explicitly separated from dated current announcements.</p>
-          <table>
-            <thead><tr><th>Brand</th><th>Products</th><th>Announcements</th><th>Reviews</th><th>Median Historical INR</th><th>Avg Rating</th><th>KG Relations</th></tr></thead>
-            <tbody>
-              ${(d.brands||[]).map(b => `
-                <tr>
-                  <td><strong>${esc(b.brand)}</strong></td>
-                  <td>${b.products}</td>
-                  <td>${b.announcements}</td>
-                  <td>${b.reviews}</td>
-                  <td>${b.median_historical_inr != null ? `<span class="pill hist">Historical</span> ₹${b.median_historical_inr}` : '—'}</td>
-                  <td>${b.avg_rating ?? '—'}</td>
-                  <td class="muted">${(b.kg_relations||[]).slice(0,2).map(r => `${esc(r.relation)} → ${esc(r.target)}`).join('<br>') || '—'}</td>
-                </tr>`).join('') || '<tr><td colspan="7" class="muted">No competitor records synced yet.</td></tr>'}
-            </tbody>
-          </table>
+          <h3>Brand &amp; Competitor Matrix (${brands.length} brands tracked)</h3>
+          <p class="muted">Historical catalog INR medians are separated from dated current announcements. Click <strong>Inspect All Details</strong> on any brand to explore every product, review, announcement, and Knowledge Graph edge.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Brand</th><th>Products</th><th>Announcements</th><th>Reviews</th><th>Median Historical INR</th><th>Avg Rating</th><th>KG Relations</th><th>Action</th></tr></thead>
+              <tbody>
+                ${brands.map(b => `
+                  <tr style="${state.selectedBrand===b.brand?'background:#ecfdf5':''}">
+                    <td><strong>${esc(b.brand)}</strong></td>
+                    <td>${b.products}</td>
+                    <td>${b.announcements}</td>
+                    <td>${b.reviews}</td>
+                    <td>${b.median_historical_inr != null ? `<span class="pill hist">Historical</span> ₹${b.median_historical_inr}` : '—'}</td>
+                    <td>${b.avg_rating != null ? `<span class="star-pill">★ ${b.avg_rating}</span>` : '—'}</td>
+                    <td class="muted">${(b.kg_relations||[]).slice(0,2).map(r => `${esc(r.relation)} → ${esc(r.target)}`).join('<br>') || '—'}</td>
+                    <td><button class="sm primary" onclick="state.selectedBrand=decodeURIComponent('${encodeURIComponent(String(b.brand))}');render()">Inspect All Details</button></td>
+                  </tr>`).join('') || '<tr><td colspan="8" class="muted">No competitor records synced yet. Go to Data Source Management or Executive Overview to sync sources.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
         </div>
+        ${sel ? `
+          <div class="card" style="border:1.5px solid var(--accent)">
+            <div class="card-head">
+              <h3>Complete Competitor Dossier: ${esc(sel.brand)}</h3>
+              <button class="sm" onclick="state.selectedBrand=null;render()">Close Dossier</button>
+            </div>
+            <div class="grid">
+              <div class="card kpi-card"><span class="kpi">${sel.products}</span><span class="muted">Products</span></div>
+              <div class="card kpi-card indigo"><span class="kpi">${sel.reviews}</span><span class="muted">Reviews / Mentions</span></div>
+              <div class="card kpi-card"><span class="kpi">${sel.announcements}</span><span class="muted">Announcements</span></div>
+              <div class="card kpi-card amber"><span class="kpi">${sel.avg_rating ?? '—'}</span><span class="muted">Avg Rating</span></div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <h4>Products (${(sel.products_list||[]).length})</h4>
+                ${(sel.products_list||[]).map(p => `
+                  <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center">
+                    <div><strong>${esc(p.title)}</strong><div class="muted">${p.price != null ? `${p.historical?'Historical ':''}${esc(p.currency||'')} ${p.price}` : ''} ${p.rating != null ? `· ★ ${p.rating}` : ''}</div></div>
+                    <button class="sm" onclick="inspectRecord('${encodeURIComponent(String(p.id))}')">Details</button>
+                  </div>`).join('') || '<p class="muted">No catalog products for this brand.</p>'}
+              </div>
+              <div>
+                <h4>Reviews &amp; Announcements (${(sel.reviews_list||[]).length + (sel.announcements_list||[]).length})</h4>
+                ${(sel.announcements_list||[]).concat(sel.reviews_list||[]).map(it => `
+                  <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                    <div><span class="pill">${esc(it.kind)}</span> <strong>${esc(it.title.slice(0,65))}</strong><div class="muted">${esc(it.snippet)}</div></div>
+                    <button class="sm" onclick="inspectRecord('${encodeURIComponent(String(it.id))}')">Details</button>
+                  </div>`).join('') || '<p class="muted">No reviews or news matched directly to this brand.</p>'}
+              </div>
+            </div>
+            ${(sel.kg_relations||[]).length ? `<h4 style="margin-top:12px">Knowledge Graph Relationships</h4><ul>${sel.kg_relations.map(r => `<li><strong>${esc(r.source)}</strong> → <code>${esc(r.relation)}</code> → <strong>${esc(r.target)}</strong> (${esc(r.target_type)})</li>`).join('')}</ul>` : ''}
+          </div>` : ''}
         <div class="card">
-          <h3>Recent Official Announcements &amp; News</h3>
+          <h3>Recent Official Announcements &amp; News (${(d.announcements||[]).length})</h3>
           ${(d.announcements||[]).map(a => `
-            <div style="padding:8px 0;border-bottom:1px solid var(--border)">
-              <span class="pill">${esc(a.source)}</span> <span class="muted">${esc(a.date || 'undated')}</span>
-              <div><strong><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></strong></div>
-              <div class="muted">${esc(a.text)}</div>
+            <div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+              <div>
+                <span class="pill">${esc(a.source)}</span> <span class="muted">${esc(a.date || 'undated')}</span>
+                <div><strong><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></strong></div>
+                <div class="muted">${esc(a.text)}</div>
+              </div>
+              <button class="sm" onclick="inspectRecord('${encodeURIComponent(String(a.id))}')">Full Article</button>
             </div>`).join('') || '<p class="muted">No announcements collected yet.</p>'}
         </div>`;
     }
@@ -451,97 +1185,177 @@
       const d = state.cache.products;
       if (!d) return '<p class="muted">Loading product intelligence...</p>';
       const em = state.entityMatchResult;
+      const totalPages = Math.max(1, Math.ceil((d.total_products || 0) / (d.page_size || 30)));
+      const simPct = em ? Math.round(Number(em.similarity || 0) * 100) : 0;
       return `
         <div class="grid-2">
           <div class="card">
             <h3>Hybrid Entity Resolution Clusters (${d.entity_clusters.length} multi-alias groups)</h3>
             <p class="muted">Resolved via RapidFuzz + SentenceTransformer embeddings with model-number conflict guard.</p>
-            ${(d.entity_clusters||[]).map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>${esc(c.canonical)}</strong> <span class="pill">${c.alias_count} aliases</span><div class="muted">${c.aliases.map(esc).join(' · ')}</div></div>`).join('') || '<p class="muted">No multi-alias duplicate product groups found in sample.</p>'}
+            ${(d.entity_clusters||[]).map(c => `<div style="padding:7px 0;border-bottom:1px solid var(--border)"><strong>${esc(c.canonical)}</strong> <span class="pill">${c.alias_count} aliases</span><div class="muted">${c.aliases.map(esc).join(' · ')}</div></div>`).join('') || '<p class="muted">No multi-alias duplicate product groups found in sample.</p>'}
           </div>
           <div class="card">
-            <h3>Interactive Entity Matcher (${d.total_products} products)</h3>
+            <h3>Interactive Entity Matcher</h3>
             <form id="entityMatchForm">
               <div class="field"><label>Product Name A</label><input name="left" required value="Samsung Galaxy Buds2 Pro" /></div>
               <div class="field"><label>Product Name B</label><input name="right" required value="Samsung Galaxy Buds 2 Pro" /></div>
               <button class="primary">Check Hybrid Similarity</button>
             </form>
-            ${em ? `<div class="banner ${em.matched?'info':'error'}" style="margin-top:10px"><strong>${em.matched?'MATCHED':'NOT MATCHED'}</strong> · Score: <strong>${em.similarity}</strong> (${esc(em.method)}) · ${esc(em.reason)}</div>` : ''}
+            ${em ? `
+              <div class="banner ${em.matched?'info':'error'}" style="margin-top:12px">
+                <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+                  <strong>${em.matched?'MATCHED':'NOT MATCHED'}</strong>
+                  <span class="mono">Score: ${em.similarity} (${simPct}%)</span>
+                </div>
+                <div class="bar-track" style="margin-bottom:6px"><div class="${em.matched?'bar-pos':'bar-neg'}" style="width:${simPct}%"></div></div>
+                <span class="muted">${esc(em.method)} · ${esc(em.reason)}</span>
+              </div>` : ''}
           </div>
         </div>
         <div class="card">
-          <div class="row-actions" style="margin-bottom:10px">
-            <input style="width:240px" placeholder="Filter product title or specs..." value="${esc(state.productFilter.q)}" onchange="state.productFilter.q=this.value;loadViewData(true)" />
-            <select style="width:auto" onchange="state.productFilter.brand=this.value;loadViewData(true)">
-              <option value="">All Brands</option>
-              ${(d.available_brands||[]).map(b => `<option value="${esc(b)}" ${state.productFilter.brand===b?'selected':''}>${esc(b)}</option>`).join('')}
-            </select>
+          <div class="card-head">
+            <h3>Product Catalog Overview (${d.total_products} products)</h3>
+            <div class="row-actions">
+              <input style="width:210px" placeholder="Filter product title or specs..." value="${esc(state.productFilter.q)}" onchange="state.productFilter.q=this.value;state.productFilter.page=1;loadViewData(true)" />
+              <select style="width:auto" onchange="state.productFilter.brand=this.value;state.productFilter.page=1;loadViewData(true)">
+                <option value="">All Brands</option>
+                ${(d.available_brands||[]).map(b => `<option value="${esc(b)}" ${state.productFilter.brand===b?'selected':''}>${esc(b)}</option>`).join('')}
+              </select>
+              <select style="width:auto" onchange="state.productFilter.sort=this.value;state.productFilter.page=1;loadViewData(true)">
+                <option value="default" ${state.productFilter.sort==='default'?'selected':''}>Sort: Default</option>
+                <option value="rating_desc" ${state.productFilter.sort==='rating_desc'?'selected':''}>Rating: High → Low</option>
+                <option value="price_asc" ${state.productFilter.sort==='price_asc'?'selected':''}>Price: Low → High</option>
+                <option value="price_desc" ${state.productFilter.sort==='price_desc'?'selected':''}>Price: High → Low</option>
+                <option value="title_asc" ${state.productFilter.sort==='title_asc'?'selected':''}>Title: A → Z</option>
+              </select>
+              <button class="sm ${state.productViewMode==='grid'?'primary':''}" onclick="state.productViewMode='grid';render()">Cards</button>
+              <button class="sm ${state.productViewMode==='table'?'primary':''}" onclick="state.productViewMode='table';render()">Table</button>
+            </div>
           </div>
-          <table>
-            <thead><tr><th>Product</th><th>Brand</th><th>Price</th><th>Rating</th><th>Source</th></tr></thead>
-            <tbody>
+          <div class="row-actions" style="margin-bottom:12px">
+            <button class="sm" ${state.productFilter.page<=1?'disabled':''} onclick="state.productFilter.page=Math.max(1,state.productFilter.page-1);loadViewData(true)">Prev</button>
+            <span class="muted">Page ${d.page || 1} of ${totalPages}</span>
+            <button class="sm" ${(state.productFilter.page*(d.page_size||30))>=d.total_products?'disabled':''} onclick="state.productFilter.page+=1;loadViewData(true)">Next</button>
+          </div>
+          ${state.productViewMode === 'grid' ? `
+            <div class="grid-3">
               ${(d.products||[]).map(p => `
-                <tr>
-                  <td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></td>
-                  <td>${esc(p.brand || '—')}</td>
-                  <td>${p.price != null ? `${p.historical?'<span class="pill hist">Historical</span> ':''}${esc(p.currency||'')} ${p.price}` : '—'}</td>
-                  <td>${p.rating ?? '—'}</td>
-                  <td class="muted">${esc(p.source)}</td>
-                </tr>`).join('') || '<tr><td colspan="5" class="muted">No product records found.</td></tr>'}
-            </tbody>
-          </table>
+                <div class="product-card">
+                  <div>
+                    <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+                      <span class="pill">${esc(p.brand || p.source)}</span>
+                      ${p.rating != null ? `<span class="star-pill">★ ${p.rating}</span>` : ''}
+                    </div>
+                    <div class="product-title"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></div>
+                    <div class="muted" style="margin-top:6px">${esc(String(p.text||'').slice(0,130))}</div>
+                  </div>
+                  <div class="row-actions" style="justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
+                    <span class="product-price">${p.price != null ? `${esc(p.currency||'')} ${p.price}` : 'Spec Item'} ${p.historical?'<span class="pill hist">Hist</span>':''}</span>
+                    <button class="sm primary" onclick="inspectRecord('${encodeURIComponent(String(p.id))}')">View Details</button>
+                  </div>
+                </div>`).join('') || '<p class="muted">No product records found.</p>'}
+            </div>
+          ` : `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Product &amp; Specs Summary</th><th>Brand</th><th>Price</th><th>Rating</th><th>Source</th><th>Details</th></tr></thead>
+                <tbody>
+                  ${(d.products||[]).map(p => `
+                    <tr>
+                      <td><a href="${esc(p.url)}" target="_blank" rel="noopener"><strong>${esc(p.title)}</strong></a><div class="muted">${esc(String(p.text||'').slice(0,140))}</div></td>
+                      <td>${esc(p.brand || '—')}</td>
+                      <td>${p.price != null ? `${p.historical?'<span class="pill hist">Historical</span> ':''}${esc(p.currency||'')} ${p.price}` : '—'}</td>
+                      <td>${p.rating ?? '—'}</td>
+                      <td class="muted">${esc(p.source)}</td>
+                      <td><button class="sm" onclick="inspectRecord('${encodeURIComponent(String(p.id))}')">View Details</button></td>
+                    </tr>`).join('') || '<tr><td colspan="6" class="muted">No product records found.</td></tr>'}
+                </tbody>
+              </table>
+            </div>`}
         </div>`;
     }
 
     function renderCustomers() {
       const d = state.cache.customers;
       if (!d) return '<p class="muted">Loading customer sentiment &amp; complaint clusters...</p>';
+      const totalPages = Math.max(1, Math.ceil((d.total_customer_records || 0) / (d.page_size || 25)));
+      const pos = d.sentiment_distribution?.positive || 0;
+      const neg = d.sentiment_distribution?.negative || 0;
+      const totSent = Math.max(1, pos + neg);
+      const posShare = Math.round((pos / totSent) * 100);
+      const r = 34, circ = 2 * Math.PI * r, dashPos = (posShare / 100) * circ;
+
       return `
         <div class="grid">
-          <div class="card"><span class="kpi">${d.total_customer_records}</span><span class="muted">Customer Reviews &amp; Discussions</span></div>
-          ${Object.entries(d.sentiment_distribution||{}).map(([k,v]) => `<div class="card"><span class="kpi">${v}</span><span class="muted">Sentiment: ${esc(k)} (sampled ${d.sampled})</span></div>`).join('')}
+          <div class="card kpi-card"><span class="kpi">${d.total_customer_records}</span><span class="muted">Customer Reviews &amp; Discussions</span></div>
+          ${Object.entries(d.sentiment_distribution||{}).map(([k,v]) => `<div class="card kpi-card ${k==='negative'?'amber':''}"><span class="kpi">${v}</span><span class="muted">Sentiment: ${esc(k)} (sampled ${d.sampled})</span></div>`).join('')}
+          <div class="card kpi-card" style="display:flex;align-items:center;gap:14px">
+            <svg width="82" height="82" viewBox="0 0 88 88" aria-label="Sentiment ratio ring">
+              <circle cx="44" cy="44" r="${r}" fill="none" stroke="#fee2e2" stroke-width="10"/>
+              <circle cx="44" cy="44" r="${r}" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="${dashPos.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 44 44)" stroke-linecap="round"/>
+              <text x="44" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${posShare}%</text>
+            </svg>
+            <div><strong>Positive Share</strong><div class="muted">${pos} pos vs ${neg} neg in sample</div></div>
+          </div>
         </div>
         <div class="grid-2">
           <div class="card">
-            <h3>Aspect-Based Sentiment Breakdown</h3>
+            <h3>Aspect-Based Sentiment Breakdown (click aspect to filter)</h3>
             <table>
-              <thead><tr><th>Aspect</th><th>Negative</th><th>Positive</th></tr></thead>
+              <thead><tr><th>Aspect</th><th>Share</th><th>Neg / Pos</th></tr></thead>
               <tbody>
-                ${Object.entries(d.aspect_breakdown||{}).map(([asp, counts]) => `
-                  <tr><td><strong>${esc(asp)}</strong></td><td><span class="pill danger">${counts.negative||0}</span></td><td><span class="pill">${counts.positive||0}</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No aspect mentions found.</td></tr>'}
+                ${Object.entries(d.aspect_breakdown||{}).map(([asp, counts]) => {
+                  const p = counts.positive || 0, n = counts.negative || 0, tot = Math.max(1, p + n);
+                  const pct = Math.round((p / tot) * 100);
+                  return `<tr>
+                    <td><a href="javascript:void(0)" onclick="state.customerFilter.aspect='${esc(asp)}';state.customerFilter.page=1;loadViewData(true)"><strong>${esc(asp)}</strong></a></td>
+                    <td style="width:42%"><div class="bar-track"><div class="bar-pos" style="width:${pct}%"></div><div class="bar-neg" style="width:${100-pct}%"></div></div></td>
+                    <td><span class="pill danger">${n}</span><span class="pill">${p}</span></td>
+                  </tr>`;
+                }).join('') || '<tr><td colspan="3" class="muted">No aspect mentions found.</td></tr>'}
               </tbody>
             </table>
           </div>
           <div class="card">
             <h3>ML Customer Complaint Clusters</h3>
             ${(d.complaint_clusters||[]).map(c => `
-              <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <div style="padding:9px 0;border-bottom:1px solid var(--border)">
                 <strong>${esc(c.label)}</strong> <span class="pill warn">${c.count} items</span> <span class="muted">${esc(c.method)}</span>
-                <div class="muted">${(c.sample_excerpts||[]).slice(0,2).map(esc).join('<br>')}</div>
+                <div class="muted" style="margin-top:4px">${(c.sample_excerpts||[]).slice(0,2).map(esc).join('<br>')}</div>
               </div>`).join('') || '<p class="muted">No complaint clusters yet.</p>'}
           </div>
         </div>
         <div class="card">
           <h3>Sampled Customer Excerpts &amp; Aspect Inference</h3>
-          <div class="row-actions" style="margin-bottom:10px">
-            <input style="width:220px" placeholder="Search reviews/comments..." value="${esc(state.customerFilter.q)}" onchange="state.customerFilter.q=this.value;loadViewData(true)" />
-            <select style="width:auto" onchange="state.customerFilter.sentiment=this.value;loadViewData(true)">
+          <div class="row-actions" style="margin-bottom:12px">
+            <input style="width:210px" placeholder="Search reviews/comments..." value="${esc(state.customerFilter.q)}" onchange="state.customerFilter.q=this.value;state.customerFilter.page=1;loadViewData(true)" />
+            <select style="width:auto" onchange="state.customerFilter.sentiment=this.value;state.customerFilter.page=1;loadViewData(true)">
               <option value="">All Sentiments</option>
               <option value="negative" ${state.customerFilter.sentiment==='negative'?'selected':''}>Negative</option>
               <option value="positive" ${state.customerFilter.sentiment==='positive'?'selected':''}>Positive</option>
             </select>
-            <select style="width:auto" onchange="state.customerFilter.aspect=this.value;loadViewData(true)">
+            <select style="width:auto" onchange="state.customerFilter.aspect=this.value;state.customerFilter.page=1;loadViewData(true)">
               <option value="">All Aspects</option>
               ${Object.keys(d.aspect_breakdown||{}).map(a => `<option value="${esc(a)}" ${state.customerFilter.aspect===a?'selected':''}>${esc(a)}</option>`).join('')}
             </select>
+            ${(state.customerFilter.q||state.customerFilter.sentiment||state.customerFilter.aspect) ? `<button class="sm" onclick="state.customerFilter={q:'',sentiment:'',aspect:'',page:1};loadViewData(true)">Clear Filters</button>` : ''}
+            <button class="sm" ${state.customerFilter.page<=1?'disabled':''} onclick="state.customerFilter.page=Math.max(1,state.customerFilter.page-1);loadViewData(true)">Prev</button>
+            <span class="muted">Page ${d.page || 1} of ${totalPages}</span>
+            <button class="sm" ${(state.customerFilter.page*(d.page_size||25))>=d.total_customer_records?'disabled':''} onclick="state.customerFilter.page+=1;loadViewData(true)">Next</button>
           </div>
-          ${(d.items||[]).slice(0, 15).map(it => `
-            <div style="padding:8px 0;border-bottom:1px solid var(--border)">
-              <span class="pill ${it.sentiment?.label==='negative'?'danger':''}">${esc(it.sentiment?.label||'unknown')} (${it.sentiment?.confidence ?? '—'})</span>
-              <span class="pill">${esc(it.source||'')}</span>
-              ${(it.aspects||[]).map(a => `<span class="pill ${a.label==='negative'?'warn':''}">${esc(a.aspect)}: ${esc(a.label)}</span>`).join('')}
-              <div style="margin:4px 0">${esc(it.text)}</div>
+          ${(d.items||[]).map(it => `
+            <div style="padding:11px 0;border-bottom:1px solid var(--border)">
+              <div class="row-actions" style="justify-content:space-between">
+                <div>
+                  <span class="pill ${it.sentiment?.label==='negative'?'danger':''}">${esc(it.sentiment?.label||'unknown')} (${it.sentiment?.confidence ?? '—'})</span>
+                  <span class="pill">${esc(it.source||'')}</span>
+                  ${(it.aspects||[]).map(a => `<span class="pill ${a.label==='negative'?'warn':''}">${esc(a.aspect)}: ${esc(a.label)}</span>`).join('')}
+                </div>
+                <button class="sm" onclick="inspectRecord('${encodeURIComponent(String(it.id))}')">Full Quote &amp; Provenance</button>
+              </div>
+              <div style="margin:6px 0">${esc(it.text)}</div>
               <a class="muted" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a>
-            </div>`).join('') || '<p class="muted">No matching excerpts.</p>'}
+            </div>`).join('') || '<p class="muted">No matching excerpts on this page.</p>'}
         </div>`;
     }
 
@@ -549,24 +1363,36 @@
       const d = state.cache.trends;
       if (!d) return '<p class="muted">Loading market trends...</p>';
       const tt = d.temporal_trends || {};
+      const buckets = tt.buckets || [];
+      const maxVol = buckets.length ? Math.max(...buckets.map(b => b.count || 1)) : 1;
       return `
         <div class="grid-2">
           <div class="card">
             <h3>Temporal Trend Analysis</h3>
             ${tt.status === 'measured' ? `
               <p>Dated records: <strong>${tt.dated_records}</strong> (Undated excluded: ${tt.undated_excluded}) · Slope/month: <strong>${tt.volume_slope_per_month}</strong></p>
+              <div style="display:flex;align-items:flex-end;gap:8px;height:130px;padding:12px 6px 4px;border-bottom:1px solid var(--border);margin-bottom:12px">
+                ${buckets.slice(-10).map(b => {
+                  const h = Math.max(12, Math.round((b.count / maxVol) * 98));
+                  return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                    <span class="mono" style="font-size:10.5px">${b.count}</span>
+                    <div style="width:100%;max-width:34px;height:${h}px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#10b981,#047857)" title="${esc(b.period)}: ${b.count} records"></div>
+                    <span class="muted" style="font-size:10px">${esc(b.period.slice(-5))}</span>
+                  </div>`;
+                }).join('')}
+              </div>
               <table><thead><tr><th>Month</th><th>Volume</th><th>Positive</th><th>Negative</th></tr></thead>
-              <tbody>${tt.buckets.map(b => `<tr><td>${esc(b.period)}</td><td>${b.count}</td><td>${b.positive}</td><td>${b.negative}</td></tr>`).join('')}</tbody></table>
+              <tbody>${buckets.map(b => `<tr><td>${esc(b.period)}</td><td>${b.count}</td><td>${b.positive}</td><td>${b.negative}</td></tr>`).join('')}</tbody></table>
             ` : `<p class="muted">${esc(tt.reason || 'Unavailable')}</p>`}
           </div>
           <div class="card">
             <h3>Discovered Market Topics</h3>
-            ${(d.topics||[]).map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${esc(t.terms.join(', '))}</strong> <span class="pill">${t.count} records</span><div class="muted">${esc(t.method)}</div></div>`).join('') || '<p class="muted">No topics discovered yet.</p>'}
+            ${(d.topics||[]).map(t => `<div style="padding:9px 0;border-bottom:1px solid var(--border)"><strong>${esc(t.terms.join(', '))}</strong> <span class="pill">${t.count} records</span><div class="muted">${esc(t.method)}</div></div>`).join('') || '<p class="muted">No topics discovered yet.</p>'}
           </div>
         </div>
         <div class="card">
           <h3>Open-Source &amp; Technology Signals (GitHub)</h3>
-          ${(d.technology_signals||[]).map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><a href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.title)}</strong></a> <span class="muted">${esc(r.date||'')}</span><div class="muted">${esc(r.text)}</div></div>`).join('') || '<p class="muted">No technology signals synced.</p>'}
+          ${(d.technology_signals||[]).map(r => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><a href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.title)}</strong></a> <span class="muted">${esc(r.date||'')}</span><div class="muted">${esc(r.text)}</div></div><button class="sm" onclick="inspectRecord('${encodeURIComponent(String(r.id))}')">Details</button></div>`).join('') || '<p class="muted">No technology signals synced.</p>'}
         </div>`;
     }
 
@@ -580,15 +1406,18 @@
           <div class="card">
             <h3>Knowledge Graph Market Gaps</h3>
             ${(d.kg_gaps||[]).map(g => `
-              <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+              <div style="padding:10px 0;border-bottom:1px solid var(--border)">
                 <strong>${esc(g.opportunity)}</strong> <span class="pill warn">${g.complaint_count} linked complaints</span>
-                <div class="muted">Evidence IDs: ${esc((g.evidence_ids||[]).slice(0,6).join(', '))}</div>
+                <div class="row-actions" style="margin-top:6px">
+                  <span class="muted">Evidence:</span>
+                  ${(g.evidence_ids||[]).slice(0,4).map(id => `<button class="sm" onclick="inspectRecord('${encodeURIComponent(String(id))}')">${esc(String(id).slice(0,22))}</button>`).join('')}
+                </div>
               </div>`).join('') || '<p class="muted">Run sync or rebuild the Knowledge Graph to extract evidence-backed gaps.</p>'}
           </div>
           <div class="card">
             <h3>Investigation Strategic Recommendations</h3>
             ${(d.investigation_recommendations||[]).map(r => `
-              <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+              <div style="padding:10px 0;border-bottom:1px solid var(--border)">
                 <span class="pill">${esc(r.role)}</span> <strong>${esc(r.action)}</strong>
                 <div class="muted">From #${r.investigation_id}: ${esc(r.objective)} · Evidence: ${esc((r.evidence_ids||[]).slice(0,5).join(', '))}</div>
               </div>`).join('') || '<p class="muted">Complete an autonomous investigation to generate evidence-backed recommendations.</p>'}
@@ -597,15 +1426,17 @@
         ${fm.length && feats.length ? `
           <div class="card">
             <h3>Competitor Feature Gap Matrix (Evidence-Backed)</h3>
-            <table>
-              <thead><tr><th>Brand</th><th>Records</th>${feats.map(f => `<th>${esc(f)}</th>`).join('')}</tr></thead>
-              <tbody>
-                ${fm.map(b => `<tr><td><strong>${esc(b.brand)}</strong></td><td>${b.total_records}</td>${feats.map(f => {
-                  const cell = (b.features||{})[f];
-                  return cell ? `<td><span class="pill">${cell.mentions}</span>${cell.negative?`<span class="pill danger">-${cell.negative}</span>`:''}</td>` : '<td class="muted">—</td>';
-                }).join('')}</tr>`).join('')}
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Brand</th><th>Records</th>${feats.map(f => `<th>${esc(f)}</th>`).join('')}</tr></thead>
+                <tbody>
+                  ${fm.map(b => `<tr><td><strong>${esc(b.brand)}</strong></td><td>${b.total_records}</td>${feats.map(f => {
+                    const cell = (b.features||{})[f];
+                    return cell ? `<td><span class="pill">${cell.mentions}</span>${cell.negative?`<span class="pill danger">-${cell.negative}</span>`:''}</td>` : '<td class="muted">—</td>';
+                  }).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
           </div>` : ''}`;
     }
 
@@ -613,10 +1444,10 @@
       const stages = ['supervisor', 'market_discovery', 'specialists', 'evidence_verification', 'deep_research', 'strategy'];
       const seen = new Set((inv?.trace || []).map(t => t.agent));
       const completed = inv?.checkpoint?.completed_stage;
-      return `<div class="row-actions" style="margin:10px 0">${stages.map(s => {
+      return `<div class="pipeline-track">${stages.map((s, idx) => {
         const hit = seen.has(s) || (s === 'specialists' && (inv?.trace||[]).some(t => ['competitor_intelligence','product_intelligence','pricing_intelligence','customer_sentiment','trend_discovery','market_gap'].includes(t.agent))) || completed === s;
-        return `<span class="pill ${hit ? '' : 'warn'}">${hit ? '✓ ' : ''}${esc(s.replace('_',' '))}</span>`;
-      }).join(' → ')}</div>`;
+        return `<div class="stage-node ${hit ? 'done' : ''}">${hit ? '✓' : (idx+1)} ${esc(s.replace('_', ' '))}</div>`;
+      }).join('')}</div>`;
     }
 
     function renderDeepResearch() {
@@ -639,35 +1470,44 @@
             </div>
           </form>
         </div>
+        ${list.length > 1 ? `
+          <div class="card">
+            <div class="row-actions">
+              <strong>Switch Past Investigation:</strong>
+              ${list.slice(0, 8).map(i => `<button class="sm ${inv && inv.id===i.id ? 'primary' : ''}" onclick="state.activeInvId=${i.id};localStorage.setItem('mm_inv_id','${i.id}');loadViewData(true)">#${i.id} (${esc(i.status)})</button>`).join('')}
+            </div>
+          </div>` : ''}
         ${inv ? `
           <div class="card">
             <div class="row-actions" style="justify-content:space-between">
               <h3>Investigation #${inv.id} — <span class="pill ${inv.status==='completed'?'':'warn'}">${esc(inv.status)}</span></h3>
               <div class="row-actions">
-                <a href="/api/v2/investigations/${inv.id}/report">Download Markdown Report</a>
-                <a href="/api/v2/investigations/${inv.id}/report?format=json">Download JSON</a>
+                <a class="pill" style="padding:5px 11px" href="/api/v2/investigations/${inv.id}/report">Download Markdown Report</a>
+                <a class="pill hist" style="padding:5px 11px" href="/api/v2/investigations/${inv.id}/report?format=json">Download JSON</a>
               </div>
             </div>
             <p><strong>Objective:</strong> ${esc(inv.objective)}</p>
-            <p class="muted">Mode: <strong>${esc(inv.provider?.mode || 'pending')}</strong> · Model: <strong>${esc(inv.provider?.model || 'None')}</strong> · Round: ${inv.checkpoint?.round || 1} · Elapsed: ${inv.elapsed_ms} ms</p>
+            <p class="muted">Mode: <strong>${esc(inv.provider?.mode || 'pending')}</strong> · Model: <strong class="mono">${esc(inv.provider?.model || 'None')}</strong> · Round: ${inv.checkpoint?.round || 1} · Elapsed: ${inv.elapsed_ms} ms</p>
             ${renderLangGraphStages(inv)}
             ${lastVer ? `<div class="banner info"><strong>Evidence Verification Audit:</strong> Checked ${lastVer.checked} candidate passages · Verified ${lastVer.verified_unique} · Rejected ${lastVer.rejected} · Conflicts ${lastVer.conflicts} · Follow-up gaps: ${esc((lastVer.gaps||[]).join(', ') || 'none')}</div>` : ''}
             <h4>Dynamic Supervisor Plan (${(inv.plan||[]).length} tasks)</h4>
             <ul>${(inv.plan||[]).map(t => `<li><span class="pill">${esc(t.role)}</span> ${esc(t.question)}</li>`).join('')}</ul>
             <h4>Strategic Recommendations (${(inv.recommendations||[]).length})</h4>
-            <ul>${(inv.recommendations||[]).map(r => `<li><span class="pill">${esc(r.role)}</span> ${esc(r.action)} <span class="muted">[${(r.evidence_ids||[]).slice(0,5).map(esc).join(', ')}]</span></li>`).join('')}</ul>
+            <ul>${(inv.recommendations||[]).map(r => `<li><span class="pill">${esc(r.role)}</span> ${esc(r.action)} <span class="muted mono">[${(r.evidence_ids||[]).slice(0,5).map(esc).join(', ')}]</span></li>`).join('')}</ul>
             <h4>Verified Source Evidence (${(inv.findings||[]).length} citations)</h4>
-            <table>
-              <thead><tr><th>ID / Role</th><th>Source &amp; Date</th><th>Verified Quote &amp; URL</th></tr></thead>
-              <tbody>
-                ${(inv.findings||[]).map(f => `
-                  <tr>
-                    <td><strong>${esc(f.id)}</strong><br><span class="pill">${esc(f.role)}</span></td>
-                    <td>${esc(f.source)}<br><span class="muted">${esc(f.date || 'undated')}</span> ${f.provenance?.historical ? '<span class="pill hist">Historical</span>' : ''}</td>
-                    <td>“${esc(f.quote)}”<br><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url)}</a></td>
-                  </tr>`).join('') || '<tr><td colspan="3" class="muted">No verified findings yet (or still running).</td></tr>'}
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID / Role</th><th>Source &amp; Date</th><th>Verified Quote &amp; URL</th></tr></thead>
+                <tbody>
+                  ${(inv.findings||[]).map(f => `
+                    <tr>
+                      <td><strong>${esc(f.id)}</strong><br><span class="pill">${esc(f.role)}</span></td>
+                      <td>${esc(f.source)}<br><span class="muted">${esc(f.date || 'undated')}</span> ${f.provenance?.historical ? '<span class="pill hist">Historical</span>' : ''}</td>
+                      <td>“${esc(f.quote)}”<br><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url)}</a></td>
+                    </tr>`).join('') || '<tr><td colspan="3" class="muted">No verified findings yet (or still running).</td></tr>'}
+                </tbody>
+              </table>
+            </div>
           </div>` : '<p class="muted">No investigation selected.</p>'}`;
     }
 
@@ -678,14 +1518,14 @@
       return `
         ${rt ? `
           <div class="grid">
-            <div class="card"><span class="kpi">${rt.memory?.process_rss_mb ?? '—'} MB</span><span class="muted">Process RSS (Peak: ${rt.memory?.process_peak_mb ?? '—'} MB)</span></div>
-            <div class="card"><span class="kpi">${rt.memory?.container_mem_pct != null ? rt.memory.container_mem_pct + '%' : (rt.cpu?.avg_cpu_utilization_pct + '%')}</span><span class="muted">${rt.memory?.container_mem_pct != null ? `Container (${rt.memory.container_mem_mb}/${rt.memory.container_limit_mb} MB)` : 'Avg Process CPU'}</span></div>
-            <div class="card"><span class="kpi">${Object.keys(rt.loaded_models||{}).length}</span><span class="muted">Resident Local Models (${Object.keys(rt.loaded_models||{}).join(', ') || 'none'})</span></div>
-            <div class="card"><span class="kpi">${rt.investigation_queue?.running_ids?.length || 0} / ${rt.investigation_queue?.max_concurrent || 1}</span><span class="muted">Active / Max Concurrent (Queued: ${rt.investigation_queue?.queue_depth || 0})</span></div>
+            <div class="card kpi-card"><span class="kpi">${rt.memory?.process_rss_mb ?? '—'} MB</span><span class="muted">Process RSS (Peak: ${rt.memory?.process_peak_mb ?? '—'} MB)</span></div>
+            <div class="card kpi-card indigo"><span class="kpi">${rt.memory?.container_mem_pct != null ? rt.memory.container_mem_pct + '%' : (rt.cpu?.avg_cpu_utilization_pct + '%')}</span><span class="muted">${rt.memory?.container_mem_pct != null ? `Container (${rt.memory.container_mem_mb}/${rt.memory.container_limit_mb} MB)` : 'Avg Process CPU'}</span></div>
+            <div class="card kpi-card"><span class="kpi">${Object.keys(rt.loaded_models||{}).length}</span><span class="muted">Resident Local Models (${Object.keys(rt.loaded_models||{}).join(', ') || 'none'})</span></div>
+            <div class="card kpi-card amber"><span class="kpi">${rt.investigation_queue?.running_ids?.length || 0} / ${rt.investigation_queue?.max_concurrent || 1}</span><span class="muted">Active / Max Concurrent (Queued: ${rt.investigation_queue?.queue_depth || 0})</span></div>
           </div>
           <div class="card">
             <div class="row-actions" style="justify-content:space-between">
-              <div><strong>Profile:</strong> <span class="pill">${esc(rt.profile?.name)}</span> · <strong>LLM Median Latency:</strong> ${rt.inference_latencies?.llm?.median_ms ?? '—'} ms · <strong>Embedding Median:</strong> ${rt.inference_latencies?.embedding?.median_ms ?? '—'} ms · <strong>Investigation Median:</strong> ${rt.inference_latencies?.investigation?.median_ms ?? '—'} ms</div>
+              <div><strong>Profile:</strong> <span class="pill">${esc(rt.profile?.name)}</span> · <strong>LLM Median Latency:</strong> <span class="mono">${rt.inference_latencies?.llm?.median_ms ?? '—'} ms</span> · <strong>Embedding Median:</strong> <span class="mono">${rt.inference_latencies?.embedding?.median_ms ?? '—'} ms</span> · <strong>Investigation Median:</strong> <span class="mono">${rt.inference_latencies?.investigation?.median_ms ?? '—'} ms</span></div>
               <button onclick="unloadModelsNow()">Unload Resident Local Models</button>
             </div>
           </div>` : ''}
@@ -695,24 +1535,26 @@
             ${list.map(i => `
               <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
                 <div><strong>#${i.id}</strong> <span class="pill">${esc(i.status)}</span> ${esc(i.objective.slice(0,70))}</div>
-                <button onclick="state.activeInvId=${i.id};loadViewData(true)">View Trace</button>
+                <button class="sm" onclick="state.activeInvId=${i.id};loadViewData(true)">View Trace</button>
               </div>`).join('') || '<p class="muted">No runs recorded yet.</p>'}
           </div>
           <div class="card">
             <h3>Live Agent Execution Trace ${inv ? `(#${inv.id} · ${esc(inv.status)})` : ''}</h3>
             <p class="muted">Every node checkpoint and tool invocation is recorded with actual measured elapsed_ms.</p>
-            <table>
-              <thead><tr><th>Agent</th><th>Tool</th><th>Elapsed</th><th>Details</th></tr></thead>
-              <tbody>
-                ${(inv?.trace||[]).map(t => `
-                  <tr>
-                    <td><span class="pill">${esc(t.agent)}</span></td>
-                    <td><code>${esc(t.tool)}</code></td>
-                    <td>${t.elapsed_ms} ms</td>
-                    <td class="muted">${esc(JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k]) => !['agent','tool','time','elapsed_ms'].includes(k)))))}</td>
-                  </tr>`).join('') || '<tr><td colspan="4" class="muted">No trace events yet.</td></tr>'}
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Agent</th><th>Tool</th><th>Elapsed</th><th>Details</th></tr></thead>
+                <tbody>
+                  ${(inv?.trace||[]).map(t => `
+                    <tr>
+                      <td><span class="pill">${esc(t.agent)}</span></td>
+                      <td><code>${esc(t.tool)}</code></td>
+                      <td class="mono">${t.elapsed_ms} ms</td>
+                      <td class="muted">${esc(JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k]) => !['agent','tool','time','elapsed_ms'].includes(k)))))}</td>
+                    </tr>`).join('') || '<tr><td colspan="4" class="muted">No trace events yet.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>`;
     }
@@ -722,16 +1564,19 @@
       if (!g) return '<p class="muted">Loading knowledge graph...</p>';
       const nodes = g.nodes || [];
       const edges = g.edges || [];
-      // Deterministic circular/layered layout in SVG
-      const W = 900, H = 440;
+      const W = 900, H = 470;
+      const colors = { Company:'#0f172a', Competitor:'#d97706', Brand:'#059669', Product:'#2563eb', Feature:'#4f46e5', Complaint:'#dc2626', Opportunity:'#16a34a', Trend:'#7c3aed', Demand:'#db2777' };
+      const groups = Object.keys(colors);
       const pos = {};
       nodes.forEach((n, idx) => {
-        const angle = (2 * Math.PI * idx) / Math.max(1, nodes.length);
-        const r = 130 + ((idx % 3) * 42);
+        const gIdx = Math.max(0, groups.indexOf(n.node_type));
+        const angle = (2 * Math.PI * idx) / Math.max(1, nodes.length) + gIdx * 0.25;
+        const r = 115 + ((idx % 3) * 50);
         pos[n.id] = { x: W / 2 + r * Math.cos(angle), y: H / 2 + r * Math.sin(angle) };
       });
-      const colors = { Company:'#10261f', Competitor:'#b45309', Brand:'#0f766e', Product:'#2563eb', Feature:'#4f46e5', Complaint:'#dc2626', Opportunity:'#15803d', Trend:'#7c3aed', Demand:'#be185d' };
       const sel = state.graphFilter.selected;
+      const nodeMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+      const selEdges = sel ? edges.filter(e => e.source === sel.id || e.target === sel.id) : [];
       return `
         <div class="card">
           <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
@@ -745,22 +1590,36 @@
               <button onclick="rebuildKG()">Rebuild Graph</button>
             </div>
           </div>
+          <div class="row-actions" style="margin-bottom:12px">
+            ${Object.entries(colors).map(([t, col]) => `<span class="pill" style="background:${col}15;color:${col};border:1px solid ${col}40">${esc(t)}${g.type_counts?.[t] ? ` (${g.type_counts[t]})` : ''}</span>`).join('')}
+          </div>
           <svg class="kg-canvas" viewBox="0 0 ${W} ${H}">
             ${edges.slice(0, 140).map(e => {
               const a = pos[e.source], b = pos[e.target];
               if (!a || !b) return '';
-              return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#cbd5e1" stroke-width="1.2" />`;
+              const highlight = sel && (e.source === sel.id || e.target === sel.id);
+              return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${highlight ? '#059669' : '#cbd5e1'}" stroke-width="${highlight ? '2.4' : '1.1'}" />`;
             }).join('')}
             ${nodes.map(n => {
               const p = pos[n.id];
               const col = colors[n.node_type] || '#334155';
+              const isSel = sel && sel.id === n.id;
               return `<g style="cursor:pointer" onclick="selectKGNode('${esc(n.id)}')">
-                <circle cx="${p.x}" cy="${p.y}" r="${Math.min(16, 6 + n.degree)}" fill="${col}" stroke="#fff" stroke-width="1.5" />
-                <text x="${p.x + 10}" y="${p.y + 4}" font-size="10" fill="#1e293b" pointer-events="none">${esc(n.label.slice(0,26))}</text>
+                <title>${esc(n.node_type)}: ${esc(n.label)}</title>
+                <circle cx="${p.x}" cy="${p.y}" r="${Math.min(16, 6 + n.degree)}" fill="${col}" stroke="${isSel ? '#bef264' : '#fff'}" stroke-width="${isSel ? '3.5' : '1.6'}" />
+                <text x="${p.x + 11}" y="${p.y + 4}" font-size="10.5" fill="#0f172a" font-weight="${isSel ? '700' : '500'}">${esc(n.label.slice(0,26))}</text>
               </g>`;
             }).join('')}
           </svg>
-          ${sel ? `<div class="banner info" style="margin-top:12px"><strong>${esc(sel.node_type)}: ${esc(sel.label)}</strong><br>Evidence IDs: ${esc((sel.evidence_ids||[]).join(', '))}</div>` : '<p class="muted" style="margin-top:8px">Click any node to inspect its backing evidence IDs.</p>'}
+          ${sel ? `
+            <div class="banner info" style="margin-top:12px">
+              <strong>${esc(sel.node_type)}: ${esc(sel.label)}</strong> · Degree: ${sel.degree}<br>
+              <div class="row-actions" style="margin:6px 0">
+                <span class="muted">Backing Evidence:</span>
+                ${(sel.evidence_ids||[]).slice(0, 8).map(id => `<button class="sm" onclick="inspectRecord('${encodeURIComponent(String(id))}')">${esc(String(id).slice(0,24))}</button>`).join('') || '<span class="muted">Profile context</span>'}
+              </div>
+              ${selEdges.length ? `<div><strong>Connected Relationships (${selEdges.length}):</strong><ul>${selEdges.slice(0, 12).map(e => `<li>${esc(nodeMap[e.source]?.label || e.source)} → <code>${esc(e.relation)}</code> → ${esc(nodeMap[e.target]?.label || e.target)}</li>`).join('')}</ul></div>` : ''}
+            </div>` : '<p class="muted" style="margin-top:8px">Click any node above to inspect its connected relationships and open supporting evidence records.</p>'}
         </div>`;
     }
 
@@ -776,13 +1635,13 @@
           </form>
           ${d.rag_search ? `
             <p class="muted" style="margin-top:8px">Method: <strong>${esc(d.rag_search.method)}</strong> · Subqueries: ${(d.rag_search.subqueries||[]).map(esc).join(' | ')}</p>
-            ${(d.rag_search.results||[]).map(r => `<div style="padding:7px 0;border-bottom:1px solid var(--border)"><strong>${esc(r.title)}</strong> <span class="pill">${r.score}</span> <span class="muted">${esc(r.source)}</span><div class="muted">${esc(String(r.text||'').slice(0,220))}</div></div>`).join('')}
+            ${(d.rag_search.results||[]).map(r => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><strong>${esc(r.title)}</strong> <span class="pill">${r.score}</span> <span class="muted">${esc(r.source)}</span><div class="muted">${esc(String(r.text||'').slice(0,220))}</div></div><button class="sm" onclick="inspectRecord('${encodeURIComponent(String(r.id))}')">Details</button></div>`).join('')}
           ` : ''}
         </div>
         <div class="grid-2">
           <div class="card">
             <h3>Price Anomaly Detection (IQR + Modified Z-Score)</h3>
-            ${(d.price_anomalies||[]).map(a => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>${esc(a.title.slice(0,55))}</strong> <span class="pill warn">${a.currency} ${a.price} (median ${a.cohort_median}, Z=${a.modified_z})</span> <span class="pill hist">${esc(a.price_status)}</span></div>`).join('') || '<p class="muted">No price anomalies detected.</p>'}
+            ${(d.price_anomalies||[]).map(a => `<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center"><div><strong>${esc(a.title.slice(0,55))}</strong> <span class="pill warn">${a.currency} ${a.price} (median ${a.cohort_median}, Z=${a.modified_z})</span> <span class="pill hist">${esc(a.price_status)}</span></div><button class="sm" onclick="inspectRecord('${encodeURIComponent(String(a.id))}')">Inspect</button></div>`).join('') || '<p class="muted">No price anomalies detected.</p>'}
           </div>
           <div class="card">
             <h3>Statistical Correlations (Pearson &amp; Spearman)</h3>
@@ -795,19 +1654,20 @@
       const list = state.cache.investigations?.investigations || [];
       return `
         <div class="card">
-          <h3>Persisted Investigation Reports</h3>
-          ${list.map(i => `
-            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <h3>Persisted Investigation Reports (${list.length})</h3>
+          ${list.map((i, idx) => `
+            <div style="padding:14px 0;border-bottom:1px solid var(--border)">
               <div class="row-actions" style="justify-content:space-between">
                 <div><strong>Report #${i.id}</strong> <span class="pill">${esc(i.status)}</span> <span class="muted">${esc(i.created_at)}</span></div>
                 <div class="row-actions">
+                  <button class="sm" onclick="state.activeInvId=${i.id};setView('Autonomous Deep Research')">Open Evidence Table</button>
                   <a href="/api/v2/investigations/${i.id}/report">Download Markdown</a>
                   <a href="/api/v2/investigations/${i.id}/report?format=json">Download JSON</a>
                 </div>
               </div>
-              <div style="margin:4px 0">${esc(i.objective)}</div>
-              <details><summary>Preview Markdown Report</summary><pre class="code">${esc(i.report_markdown || '')}</pre></details>
-            </div>`).join('') || '<p class="muted">No reports saved yet.</p>'}
+              <div style="margin:6px 0"><strong>Objective:</strong> ${esc(i.objective)}</div>
+              <details ${idx === 0 ? 'open' : ''}><summary style="cursor:pointer;color:var(--accent-dark);font-weight:600">Preview Formatted Report</summary><div class="md-view">${renderMarkdownSimple(i.report_markdown || '')}</div></details>
+            </div>`).join('') || '<p class="muted">No reports saved yet. Run an autonomous investigation first.</p>'}
         </div>`;
     }
 
@@ -841,9 +1701,9 @@
           <div class="card">
             <h3>Configured Rules (${rules.length})</h3>
             ${rules.map(r => `
-              <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-                <div><strong>${esc(r.name)}</strong> <span class="pill">${esc(r.rule_type)}</span><div class="muted">${esc(JSON.stringify(r.config))}</div></div>
-                <button class="danger" onclick="deleteRule(${r.id})">Delete</button>
+              <div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+                <div><strong>${esc(r.name)}</strong> <span class="pill">${esc(r.rule_type)}</span><div class="muted mono">${esc(JSON.stringify(r.config))}</div></div>
+                <button class="sm danger" onclick="deleteRule(${r.id})">Delete</button>
               </div>`).join('') || '<p class="muted">No monitoring rules configured.</p>'}
           </div>
         </div>
@@ -857,8 +1717,8 @@
               </div>
               <p style="margin:4px 0">${esc(a.message)}</p>
               <div class="row-actions">
-                ${a.investigation_id ? `<button onclick="state.activeInvId=${a.investigation_id};setView('Autonomous Deep Research')">Open Investigation #${a.investigation_id}</button>` : ''}
-                ${!a.acknowledged ? `<button onclick="ackAlert(${a.id})">Acknowledge</button>` : '<span class="muted">Acknowledged</span>'}
+                ${a.investigation_id ? `<button class="sm" onclick="state.activeInvId=${a.investigation_id};setView('Autonomous Deep Research')">Open Investigation #${a.investigation_id}</button>` : ''}
+                ${!a.acknowledged ? `<button class="sm" onclick="ackAlert(${a.id})">Acknowledge</button>` : '<span class="muted">Acknowledged</span>'}
               </div>
             </div>`).join('') || '<p class="muted">No alerts triggered yet.</p>'}
         </div>`;
@@ -867,103 +1727,126 @@
     function renderDataSources() {
       const conns = state.cache.connectors?.connectors || [];
       const recs = state.cache.records;
+      const totalPages = recs ? Math.max(1, Math.ceil((recs.total || 0) / (recs.page_size || 20))) : 1;
       return `
         <div class="card">
-          <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
             <h3>Registered Market Data Connectors</h3>
             <div class="row-actions">
               <button class="primary" onclick="syncWorkspace(true)">Sync Workspace Corpus (Cached + Live)</button>
               <button onclick="syncWorkspace(false)">Force Live Refresh All</button>
             </div>
           </div>
-          <table>
-            <thead><tr><th>Connector</th><th>Status</th><th>Freshness</th><th>Records</th><th>Source Restrictions</th></tr></thead>
-            <tbody>
-              ${conns.map(c => `
-                <tr>
-                  <td><strong>${esc(c.label || c.source)}</strong><br><a href="${esc(c.url)}" target="_blank" rel="noopener" class="muted">${esc(c.url.slice(0,55))}</a></td>
-                  <td><span class="pill ${c.ok ? '' : (c.ok===false?'danger':'warn')}">${c.ok ? 'OK' : (c.ok===false ? 'ERROR' : 'PENDING')}</span></td>
-                  <td>${esc(c.freshness || 'unknown')}</td>
-                  <td>${c.count || 0}</td>
-                  <td class="muted">${esc(c.restrictions || '')}${c.error ? `<br><span style="color:var(--danger)">${esc(c.error)}</span>`:''}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Connector</th><th>Status</th><th>Freshness</th><th>Records</th><th>Source Restrictions</th></tr></thead>
+              <tbody>
+                ${conns.map(c => `
+                  <tr>
+                    <td><strong>${esc(c.label || c.source)}</strong><br><a href="${esc(c.url)}" target="_blank" rel="noopener" class="muted">${esc(c.url.slice(0,55))}</a></td>
+                    <td><span class="pill ${c.ok ? '' : (c.ok===false?'danger':'warn')}">${c.ok ? 'OK' : (c.ok===false ? 'ERROR' : 'PENDING')}</span></td>
+                    <td>${esc(c.freshness || 'unknown')}</td>
+                    <td class="mono">${c.count || 0}</td>
+                    <td class="muted">${esc(c.restrictions || '')}${c.error ? `<br><span style="color:var(--danger)">${esc(c.error)}</span>`:''}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div class="card">
-          <h3>Dynamic Market Discovery Search (HN + GitHub + Open Feeds)</h3>
-          <form id="dynSearchForm" class="row-actions">
-            <input name="dynamic_query" style="flex:2" required placeholder="e.g. wireless earbuds battery OR Nothing Ear" />
-            <button class="primary">Discover &amp; Ingest Live</button>
-          </form>
-        </div>
-        <div class="card">
-          <h3>Safe Public URL / RSS Feed Ingestion (SSRF Protected)</h3>
-          <form id="urlForm" class="row-actions">
-            <input name="url" style="flex:2" type="url" required placeholder="https://example.com/news/feed.xml" />
-            <input name="source_name" style="flex:1" placeholder="Optional source label" />
-            <button class="primary">Ingest URL</button>
-          </form>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Dynamic Market Discovery Search (HN + GitHub + Open Feeds)</h3>
+            <form id="dynSearchForm" class="row-actions">
+              <input name="dynamic_query" style="flex:2" required placeholder="e.g. wireless earbuds battery OR Nothing Ear" />
+              <button class="primary">Discover &amp; Ingest Live</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Safe Public URL / RSS Feed Ingestion (SSRF Protected)</h3>
+            <form id="urlForm" class="row-actions">
+              <input name="url" style="flex:2" type="url" required placeholder="https://example.com/news/feed.xml" />
+              <input name="source_name" style="flex:1" placeholder="Optional source label" />
+              <button class="primary">Ingest URL</button>
+            </form>
+          </div>
         </div>
         ${recs ? `
           <div class="card">
             <h3>Workspace Records (${recs.total})</h3>
-            <div class="row-actions" style="margin-bottom:10px">
-              <input style="width:240px" placeholder="Search records..." value="${esc(state.recordFilter.q)}" onchange="state.recordFilter.q=this.value;state.recordFilter.page=1;loadViewData(true)" />
+            <div class="row-actions" style="margin-bottom:12px">
+              <input style="width:210px" placeholder="Search records..." value="${esc(state.recordFilter.q)}" onchange="state.recordFilter.q=this.value;state.recordFilter.page=1;loadViewData(true)" />
               <select style="width:auto" onchange="state.recordFilter.kind=this.value;state.recordFilter.page=1;loadViewData(true)">
                 <option value="">All Kinds</option>
-                ${['product','review','discussion','announcement','news','technology'].map(k => `<option value="${k}" ${state.recordFilter.kind===k?'selected':''}>${k}</option>`).join('')}
+                ${['product','review','discussion','comment','announcement','news','technology'].map(k => `<option value="${k}" ${state.recordFilter.kind===k?'selected':''}>${k}</option>`).join('')}
               </select>
-              <button ${state.recordFilter.page<=1?'disabled':''} onclick="state.recordFilter.page=Math.max(1,state.recordFilter.page-1);loadViewData(true)">Prev</button>
-              <span class="muted">Page ${state.recordFilter.page}</span>
-              <button ${(state.recordFilter.page*20)>=recs.total?'disabled':''} onclick="state.recordFilter.page+=1;loadViewData(true)">Next</button>
+              <select style="width:auto" onchange="state.recordFilter.source=this.value;state.recordFilter.page=1;loadViewData(true)">
+                <option value="">All Sources</option>
+                ${(recs.available_sources||[]).map(s => `<option value="${esc(s)}" ${state.recordFilter.source===s?'selected':''}>${esc(s)}</option>`).join('')}
+              </select>
+              <select style="width:auto" onchange="state.recordFilter.historical=this.value;state.recordFilter.page=1;loadViewData(true)">
+                <option value="">All Timestamps</option>
+                <option value="false" ${state.recordFilter.historical==='false'?'selected':''}>Dated Current Only</option>
+                <option value="true" ${state.recordFilter.historical==='true'?'selected':''}>Historical Catalogs Only</option>
+              </select>
+              <button class="sm" ${state.recordFilter.page<=1?'disabled':''} onclick="state.recordFilter.page=Math.max(1,state.recordFilter.page-1);loadViewData(true)">Prev</button>
+              <span class="muted">Page ${state.recordFilter.page} of ${totalPages}</span>
+              <button class="sm" ${(state.recordFilter.page*20)>=recs.total?'disabled':''} onclick="state.recordFilter.page+=1;loadViewData(true)">Next</button>
             </div>
-            <table>
-              <thead><tr><th>Title</th><th>Kind</th><th>Source</th><th>Date</th></tr></thead>
-              <tbody>
-                ${(recs.records||[]).map(r => `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></td><td><span class="pill">${esc(r.kind)}</span> ${r.historical?'<span class="pill hist">Historical</span>':''}</td><td class="muted">${esc(r.source)}</td><td class="muted">${esc(r.date||'undated')}</td></tr>`).join('')}
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Title &amp; Excerpt Preview</th><th>Kind</th><th>Source</th><th>Date</th><th>Details</th></tr></thead>
+                <tbody>
+                  ${(recs.records||[]).map(r => `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.title)}</strong></a><div class="muted">${esc(String(r.text||'').slice(0,140))}</div></td><td><span class="pill">${esc(r.kind)}</span> ${r.historical?'<span class="pill hist">Historical</span>':''}</td><td class="muted">${esc(r.source)}</td><td class="muted">${esc(r.date||'undated')}</td><td><button class="sm" onclick="inspectRecord('${encodeURIComponent(String(r.id))}')">View Details</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No records match current filter.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
           </div>` : ''}`;
     }
 
     function renderEvaluation() {
       const runs = state.cache.evaluations?.runs || [];
-      const latest = runs[0]?.metrics;
+      const runningRun = runs.find(r => r.status === 'running');
+      const failedRun = runs[0]?.status === 'failed' ? runs[0] : null;
+      const latest = (runs.find(r => r.status === 'completed' && r.metrics?.architecture_comparison) || runs[0])?.metrics;
+      const hasTable = Boolean(latest && latest.architecture_comparison);
       return `
         <div class="card">
           <div class="row-actions" style="justify-content:space-between">
             <div><h3>Research-Grade Comparative Benchmarks</h3><p class="muted">Runs actual experiments on UCI Sentiment, Amazon India ASIN retrieval, Entity Resolution F1, and all 6 Agent Architectures.</p></div>
-            <button class="primary" onclick="runEvaluationSuite()">Run Full Benchmark Suite</button>
+            <button class="primary" ${runningRun?'disabled':''} onclick="runEvaluationSuite()">${runningRun ? 'Benchmark Running...' : 'Run Full Benchmark Suite'}</button>
           </div>
         </div>
-        ${latest ? `
+        ${runningRun ? `<div class="banner warn"><strong>Benchmark Suite Running (#${runningRun.id})</strong> — Executing ML holdouts (UCI Sentiment, Amazon India Retrieval, Entity Resolution) and 6 Agent Architectures in the background. Results update automatically.</div>` : ''}
+        ${failedRun ? `<div class="banner error"><strong>Benchmark Run #${failedRun.id} Failed:</strong> ${esc(failedRun.metrics?.error || 'Unknown error')}</div>` : ''}
+        ${hasTable ? `
           <div class="grid">
-            <div class="card"><span class="kpi">${latest.ml_benchmarks?.summary_f1?.sentiment_macro_f1 ?? 'N/A'}</span><span class="muted">Sentiment Macro F1 (UCI Holdout)</span></div>
-            <div class="card"><span class="kpi">${latest.ml_benchmarks?.summary_f1?.entity_resolution_f1 ?? 'N/A'}</span><span class="muted">Entity Resolution F1</span></div>
-            <div class="card"><span class="kpi">${latest.ml_benchmarks?.retrieval?.recall_at_10 ?? 'N/A'}</span><span class="muted">Retrieval Recall@10 (MRR: ${latest.ml_benchmarks?.retrieval?.mrr_at_10 ?? 'N/A'})</span></div>
+            <div class="card kpi-card"><span class="kpi">${latest.ml_benchmarks?.summary_f1?.sentiment_macro_f1 ?? 'N/A'}</span><span class="muted">Sentiment Macro F1 (UCI Holdout)</span></div>
+            <div class="card kpi-card indigo"><span class="kpi">${latest.ml_benchmarks?.summary_f1?.entity_resolution_f1 ?? 'N/A'}</span><span class="muted">Entity Resolution F1</span></div>
+            <div class="card kpi-card"><span class="kpi">${latest.ml_benchmarks?.retrieval?.recall_at_10 ?? 'N/A'}</span><span class="muted">Retrieval Recall@10 (MRR: ${latest.ml_benchmarks?.retrieval?.mrr_at_10 ?? 'N/A'})</span></div>
           </div>
           <div class="card">
             <h3>6-Architecture Comparative Evaluation</h3>
-            <table>
-              <thead><tr><th>Architecture</th><th>Status</th><th>Task Comp.</th><th>Citation Acc.</th><th>Coverage</th><th>Unsupported</th><th>Tool OK</th><th>Latency</th><th>Tokens</th><th>Cost</th></tr></thead>
-              <tbody>
-                ${(latest.architecture_comparison||[]).map(a => `
-                  <tr>
-                    <td><strong>${esc(a.architecture)}</strong><br><span class="muted">${esc(a.model || a.mode || '')}</span></td>
-                    <td><span class="pill ${a.status==='measured'?'':'warn'}">${esc(a.status)}</span></td>
-                    <td>${a.task_completion ?? '—'}</td>
-                    <td>${a.citation_correctness ?? '—'}</td>
-                    <td>${a.evidence_coverage ?? '—'}</td>
-                    <td>${a.unsupported_claims ?? '—'}</td>
-                    <td>${a.tool_execution_success ?? '—'}</td>
-                    <td>${a.latency_ms != null ? a.latency_ms + ' ms' : '—'}</td>
-                    <td>${a.total_tokens ?? '—'}</td>
-                    <td>${a.estimated_cost_usd != null ? '$' + a.estimated_cost_usd : '—'}</td>
-                  </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>` : '<div class="card"><p class="muted">No evaluation runs recorded yet. Click "Run Full Benchmark Suite" above to execute real benchmarks.</p></div>'}`;
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Architecture</th><th>Status</th><th>Task Comp.</th><th>Citation Acc.</th><th>Coverage</th><th>Unsupported</th><th>Tool OK</th><th>Latency</th><th>Tokens</th><th>Cost</th></tr></thead>
+                <tbody>
+                  ${(latest.architecture_comparison||[]).map(a => `
+                    <tr>
+                      <td><strong>${esc(a.architecture)}</strong><br><span class="muted">${esc(a.model || a.mode || '')}</span></td>
+                      <td><span class="pill ${a.status==='measured'?'':'warn'}">${esc(a.status)}</span></td>
+                      <td>${a.task_completion ?? '—'}</td>
+                      <td>${a.citation_correctness ?? '—'}</td>
+                      <td>${a.evidence_coverage ?? '—'}</td>
+                      <td>${a.unsupported_claims ?? '—'}</td>
+                      <td>${a.tool_execution_success ?? '—'}</td>
+                      <td class="mono">${a.latency_ms != null ? a.latency_ms + ' ms' : '—'}</td>
+                      <td class="mono">${a.total_tokens ?? '—'}</td>
+                      <td class="mono">${a.estimated_cost_usd != null ? '$' + a.estimated_cost_usd : '—'}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : '<div class="card"><p class="muted">No completed evaluation runs yet. Click "Run Full Benchmark Suite" above to execute real benchmarks.</p></div>'}`;
     }
 
     function renderSettings() {
@@ -975,7 +1858,7 @@
           <div class="card">
             <h3>Execution Profile &amp; Hybrid Cloud-Local Policy</h3>
             <p class="muted">Lightweight (default) prioritizes Gemini/cloud LLM, enforces single-model residency with lazy unloading, and limits concurrent investigations to 1 for 8 GB laptops / 3.67 GiB Docker.</p>
-            <form id="profileForm" class="row-actions" style="margin-bottom:14px">
+            <form id="profileForm" class="row-actions" style="margin-bottom:16px">
               <select name="profile" style="width:auto">
                 <option value="lightweight" ${activeProfile==='lightweight'?'selected':''}>Lightweight (8 GB Laptop / Default)</option>
                 <option value="advanced" ${activeProfile==='advanced'?'selected':''}>Advanced (High RAM / Concurrent)</option>
@@ -990,8 +1873,8 @@
               <div class="field"><label>API Key / Value</label><input name="api_key" type="password" required minlength="6" /></div>
               <button class="primary">Encrypt &amp; Save Credential</button>
             </form>
-            <hr style="margin:14px 0;border:0;border-top:1px solid var(--border)" />
-            ${creds.map(c => `<div style="display:flex;justify-content:space-between;padding:6px 0"><span><strong>${esc(c.provider)}</strong> (${esc(c.masked_value)})</span><button class="danger" onclick="deleteCred('${esc(c.provider)}')">Remove</button></div>`).join('') || '<p class="muted">No external API keys stored in vault; checking env vars / Ollama / offline lazy Qwen2.5 fallback.</p>'}
+            <hr style="margin:16px 0;border:0;border-top:1px solid var(--border)" />
+            ${creds.map(c => `<div style="display:flex;justify-content:space-between;padding:7px 0"><span><strong>${esc(c.provider)}</strong> (<code class="mono">${esc(c.masked_value)}</code>)</span><button class="sm danger" onclick="deleteCred('${esc(c.provider)}')">Remove</button></div>`).join('') || '<p class="muted">No external API keys stored in vault; checking env vars / Ollama / offline lazy Qwen2.5 fallback.</p>'}
           </div>
           <div class="card">
             <h3>Active Runtime Telemetry &amp; Persistence</h3>
@@ -1048,11 +1931,19 @@
       }
 
       const ws = currentWs();
+      const initials = (state.user.name || state.user.email || 'U').trim().slice(0, 2).toUpperCase();
       root.innerHTML = `
+        ${state.loading ? '<div class="loading-bar"></div>' : ''}
         <div class="shell">
           <aside>
-            <div class="brand"><strong>MarketMind AI</strong><small>Enterprise Intelligence</small></div>
-            ${NAV.map(n => `<button class="nav-btn ${state.view === n ? 'active' : ''}" onclick="setView('${esc(n)}')">${esc(n)}</button>`).join('')}
+            <div class="brand">
+              <div class="brand-mark">M</div>
+              <div><strong>MarketMind AI</strong><small>Competitive Intelligence</small></div>
+            </div>
+            ${NAV_GROUPS.map(g => `
+              <div class="nav-group">${esc(g.label)}</div>
+              ${g.items.map(n => `<button class="nav-btn ${state.view === n ? 'active' : ''}" onclick="setView('${esc(n)}')">${NAV_ICON[n] || ''}${esc(n)}</button>`).join('')}
+            `).join('')}
             <div class="side-footer">
               <a href="/oil" target="_blank">Oil Benchmark Demo (Optional)</a>
               <a href="/sample" target="_blank">Legacy Sample Demo (Fictional)</a>
@@ -1061,73 +1952,88 @@
           <div class="main-col">
             <header class="topbar">
               <div class="ws-bar">
-                <strong>${esc(state.view)}</strong>
+                <span class="view-title">${esc(state.view)}</span>
                 <select onchange="state.wsId=Number(this.value);localStorage.setItem('mm_ws_id',this.value);loadViewData(true)">
                   ${state.workspaces.length ? state.workspaces.map(w => `<option value="${w.id}" ${w.id===state.wsId?'selected':''}>${esc(w.name)} (${esc(w.target_market)})</option>`).join('') : '<option value="0">No workspace</option>'}
                 </select>
                 ${ws ? `<span class="pill">${esc(ws.product_category)}</span>` : ''}
               </div>
               <div class="row-actions">
-                <span class="muted">${esc(state.user.email)}</span>
-                <button onclick="logoutUser()">Sign Out</button>
+                ${ws ? `<form id="globalSearchForm" class="global-search"><input name="gq" value="${esc(state.globalSearchQ)}" placeholder="Search all market records..." /><button class="sm primary" type="submit">Search</button></form>` : ''}
+                <div class="user-chip"><span class="user-avatar">${esc(initials)}</span><span>${esc(state.user.email)}</span></div>
+                <button class="sm" onclick="logoutUser()">Sign Out</button>
               </div>
             </header>
             <main class="view">
+              <div class="view-header">
+                <h1>${esc(state.view)}</h1>
+                <p class="view-lead">${esc(VIEW_HELP[state.view] || '')}</p>
+              </div>
               ${state.error ? `<div class="banner error">${esc(state.error)}</div>` : ''}
               ${state.notice ? `<div class="banner info">${esc(state.notice)}</div>` : ''}
-              ${state.loading ? '<p class="muted">Loading real-time intelligence...</p>' : ''}
+              ${state.loading ? `<div class="banner warn">${esc(state.loadingMsg || 'Working — loading real-time intelligence...')}</div>` : ''}
               ${renderBody()}
             </main>
           </div>
-        </div>`;
+        </div>
+        ${renderModal()}`;
 
       bindHandlers();
     }
 
     function bindHandlers() {
+      const globalSearchForm = document.getElementById('globalSearchForm');
+      if (globalSearchForm) globalSearchForm.onsubmit = async e => {
+        e.preventDefault();
+        await runGlobalSearch(new FormData(globalSearchForm).get('gq'));
+      };
       const wsForm = document.getElementById('wsForm');
       if (wsForm) wsForm.onsubmit = async e => {
         e.preventDefault();
-        const body = readWsForm(wsForm);
-        await api(`/api/v2/workspaces/${state.wsId}`, { method: 'PUT', body: JSON.stringify(body) });
-        state.notice = 'Workspace updated.';
-        await refreshWorkspaces();
-        render();
+        await runAction('Saving workspace...', async () => {
+          const body = readWsForm(wsForm);
+          await api(`/api/v2/workspaces/${state.wsId}`, { method: 'PUT', body: JSON.stringify(body) });
+          state.notice = 'Workspace updated.';
+          await refreshWorkspaces();
+        });
       };
       const invForm = document.getElementById('invForm');
       if (invForm) invForm.onsubmit = async e => {
         e.preventDefault();
-        const fd = new FormData(invForm);
-        const res = await api(`/api/v2/workspaces/${state.wsId}/investigations`, {
-          method: 'POST',
-          body: JSON.stringify({ objective: fd.get('objective'), enable_live_acquisition: fd.get('live') === 'on', max_rounds: 2, async_run: true })
+        await runAction('Starting autonomous investigation...', async () => {
+          const fd = new FormData(invForm);
+          const res = await api(`/api/v2/workspaces/${state.wsId}/investigations`, {
+            method: 'POST',
+            body: JSON.stringify({ objective: fd.get('objective'), enable_live_acquisition: fd.get('live') === 'on', max_rounds: 2, async_run: true })
+          });
+          state.activeInvId = res.investigation_id;
+          localStorage.setItem('mm_inv_id', String(res.investigation_id));
+          state.notice = `Autonomous investigation #${res.investigation_id} launched.`;
+          await loadViewData(true);
         });
-        state.activeInvId = res.investigation_id;
-        localStorage.setItem('mm_inv_id', String(res.investigation_id));
-        state.notice = `Autonomous investigation #${res.investigation_id} launched.`;
-        await loadViewData(true);
       };
       const ruleForm = document.getElementById('ruleForm');
       if (ruleForm) ruleForm.onsubmit = async e => {
         e.preventDefault();
-        const fd = new FormData(ruleForm);
-        await api(`/api/v2/workspaces/${state.wsId}/monitoring/rules`, {
-          method: 'POST',
-          body: JSON.stringify({ name: fd.get('name'), rule_type: fd.get('rule_type'), threshold: Number(fd.get('threshold')), aspect: fd.get('aspect') || '' })
+        await runAction('Saving monitoring rule...', async () => {
+          const fd = new FormData(ruleForm);
+          await api(`/api/v2/workspaces/${state.wsId}/monitoring/rules`, {
+            method: 'POST',
+            body: JSON.stringify({ name: fd.get('name'), rule_type: fd.get('rule_type'), threshold: Number(fd.get('threshold')), aspect: fd.get('aspect') || '' })
+          });
+          state.notice = 'Monitoring rule saved.';
+          await loadViewData(true);
         });
-        state.notice = 'Monitoring rule saved.';
-        await loadViewData(true);
       };
       const urlForm = document.getElementById('urlForm');
       if (urlForm) urlForm.onsubmit = async e => {
         e.preventDefault();
-        const fd = new FormData(urlForm);
-        state.loading = true; render();
-        try {
+        await runAction('Ingesting URL safely...', async () => {
+          const fd = new FormData(urlForm);
           const r = await api(`/api/v2/workspaces/${state.wsId}/ingest-url`, { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
           state.notice = `Ingested ${r.ingested} record(s) from URL (SHA-256: ${r.sha256.slice(0,12)}...).`;
           await loadViewData(true);
-        } catch (err) { state.error = err.message; state.loading = false; render(); }
+        });
       };
       const labSearchForm = document.getElementById('labSearchForm');
       if (labSearchForm) labSearchForm.onsubmit = e => {
@@ -1138,33 +2044,37 @@
       const credForm = document.getElementById('credForm');
       if (credForm) credForm.onsubmit = async e => {
         e.preventDefault();
-        await api('/api/v2/settings/credentials', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(credForm))) });
-        state.notice = 'Credential encrypted and stored.';
-        await loadViewData(true);
+        await runAction('Encrypting and saving credential...', async () => {
+          await api('/api/v2/settings/credentials', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(credForm))) });
+          state.notice = 'Credential encrypted and stored.';
+          await loadViewData(true);
+        });
       };
       const profileForm = document.getElementById('profileForm');
       if (profileForm) profileForm.onsubmit = async e => {
         e.preventDefault();
-        const r = await api('/api/v2/settings/profile', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(profileForm))) });
-        state.notice = `Switched execution profile to ${r.profile.name}.`;
-        await loadViewData(true);
+        await runAction('Updating execution profile...', async () => {
+          const r = await api('/api/v2/settings/profile', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(profileForm))) });
+          state.notice = `Switched execution profile to ${r.profile.name}.`;
+          await loadViewData(true);
+        });
       };
       const entityMatchForm = document.getElementById('entityMatchForm');
       if (entityMatchForm) entityMatchForm.onsubmit = async e => {
         e.preventDefault();
-        state.entityMatchResult = await api('/api/v2/entity-match', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(entityMatchForm))) });
-        render();
+        await runAction('Computing hybrid similarity...', async () => {
+          state.entityMatchResult = await api('/api/v2/entity-match', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(entityMatchForm))) });
+        });
       };
       const dynSearchForm = document.getElementById('dynSearchForm');
       if (dynSearchForm) dynSearchForm.onsubmit = async e => {
         e.preventDefault();
-        state.loading = true; render();
-        try {
+        await runAction('Discovering & ingesting live sources...', async () => {
           const q = new FormData(dynSearchForm).get('dynamic_query');
           const res = await api(`/api/v2/workspaces/${state.wsId}/sync`, { method: 'POST', body: JSON.stringify({ dynamic_query: q, sources: [], use_cached_local: true }) });
           state.notice = `Dynamic search "${q}" complete: ${res.total_workspace_records} total workspace records.`;
           await loadViewData(true);
-        } catch (err) { state.error = err.message; state.loading = false; render(); }
+        });
       };
     }
 
@@ -1182,70 +2092,79 @@
       };
     }
 
-    async function createNewWorkspace() {
-      const wsForm = document.getElementById('wsForm');
-      const body = readWsForm(wsForm);
-      const res = await api('/api/v2/workspaces', { method: 'POST', body: JSON.stringify(body) });
-      state.wsId = res.workspace.id;
-      localStorage.setItem('mm_ws_id', String(state.wsId));
-      state.notice = `Created workspace "${res.workspace.name}".`;
-      await refreshWorkspaces();
-      setView('Executive Overview');
+    async function createNewWorkspace(andSync = false) {
+      await runAction(andSync ? 'Creating workspace and syncing market data...' : 'Creating workspace...', async () => {
+        const wsForm = document.getElementById('wsForm');
+        const body = readWsForm(wsForm);
+        const res = await api('/api/v2/workspaces', { method: 'POST', body: JSON.stringify(body) });
+        state.wsId = res.workspace.id;
+        localStorage.setItem('mm_ws_id', String(state.wsId));
+        state.notice = `Created workspace "${res.workspace.name}".`;
+        await refreshWorkspaces();
+        if (andSync) {
+          const syncRes = await api(`/api/v2/workspaces/${state.wsId}/sync`, { method: 'POST', body: JSON.stringify({ use_cached_local: true }) });
+          state.notice = `Created "${res.workspace.name}" and synced ${syncRes.total_workspace_records} market records (${syncRes.kg.nodes} KG nodes).`;
+        }
+        await setView('Executive Overview');
+      });
+    }
+
+    async function quickStartWorkspace() {
+      await runAction('Creating default Wireless Earbuds workspace & loading market data...', async () => {
+        const res = await api('/api/v2/workspaces', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: 'Wireless Earbuds India Intelligence',
+            company_name: 'SonicPulse Audio',
+            website: '',
+            product_category: 'Wireless Earbuds & Headphones',
+            competitors: ['boAt', 'Noise', 'OnePlus', 'Samsung', 'Sony', 'Apple'],
+            target_market: 'India',
+            monitored_features: ['ANC', 'battery life', 'call quality', 'USB-C charging', 'comfort'],
+            business_objectives: 'Identify recurring customer complaints in budget wireless earbuds, compare competitor offerings, and uncover underserved demands.'
+          })
+        });
+        state.wsId = res.workspace.id;
+        localStorage.setItem('mm_ws_id', String(state.wsId));
+        await refreshWorkspaces();
+        const syncRes = await api(`/api/v2/workspaces/${state.wsId}/sync`, { method: 'POST', body: JSON.stringify({ use_cached_local: true }) });
+        state.notice = `Quick Start complete: ${syncRes.total_workspace_records} market records loaded (${syncRes.kg.nodes} KG nodes, ${syncRes.rag.indexed} RAG vectors).`;
+        await loadViewData(true);
+      });
     }
 
     async function syncWorkspace(useCached) {
       if (!state.wsId) return;
-      state.loading = true; state.error = ''; render();
-      try {
+      await runAction(useCached ? 'Syncing workspace corpus & building RAG + Knowledge Graph...' : 'Refreshing live external connectors...', async () => {
         const res = await api(`/api/v2/workspaces/${state.wsId}/sync`, { method: 'POST', body: JSON.stringify({ use_cached_local: useCached }) });
         state.notice = `Synced workspace: ${res.total_workspace_records} records, KG ${res.kg.nodes} nodes / ${res.kg.edges} edges, RAG ${res.rag.indexed} indexed.`;
         await loadViewData(true);
-      } catch (err) { state.error = err.message; state.loading = false; render(); }
+      });
     }
 
-    async function cancelActiveInv(id) {
-      await api(`/api/v2/investigations/${id}/cancel`, { method: 'POST', body: '{}' });
-      await loadViewData(true);
-    }
-
-    async function rebuildKG() {
-      await api(`/api/v2/workspaces/${state.wsId}/graph/rebuild`, { method: 'POST', body: '{}' });
-      await loadViewData(true);
-    }
-
-    function selectKGNode(id) {
-      state.graphFilter.selected = (state.cache.graph?.nodes || []).find(n => n.id === id) || null;
-      render();
-    }
-
-    async function runSweep() {
-      const r = await api(`/api/v2/workspaces/${state.wsId}/monitoring/sweep`, { method: 'POST', body: '{}' });
-      state.notice = `Checked ${r.checked_rules} rules; triggered ${r.triggered.length} investigation(s).`;
-      await loadViewData(true);
-    }
-
+    async function cancelActiveInv(id) { await runAction('Cancelling investigation...', async () => { await api(`/api/v2/investigations/${id}/cancel`, { method: 'POST', body: '{}' }); await loadViewData(true); }); }
+    async function rebuildKG() { await runAction('Rebuilding Knowledge Graph...', async () => { await api(`/api/v2/workspaces/${state.wsId}/graph/rebuild`, { method: 'POST', body: '{}' }); state.notice = 'Knowledge Graph rebuilt.'; await loadViewData(true); }); }
+    function selectKGNode(id) { state.graphFilter.selected = (state.cache.graph?.nodes || []).find(n => n.id === id) || null; render(); }
+    async function runSweep() { await runAction('Evaluating monitoring rules...', async () => { const r = await api(`/api/v2/workspaces/${state.wsId}/monitoring/sweep`, { method: 'POST', body: '{}' }); state.notice = `Checked ${r.checked_rules} rules; triggered ${r.triggered.length} investigation(s).`; await loadViewData(true); }); }
     async function triggerControlledTest() {
-      state.loading = true; render();
-      try {
+      await runAction('Triggering controlled test event...', async () => {
         const r = await api(`/api/v2/workspaces/${state.wsId}/monitoring/test-event`, { method: 'POST', body: JSON.stringify({}) });
         state.notice = `Controlled test event triggered investigation #${r.investigation_id} and alert #${r.alert_id}.`;
         await loadViewData(true);
-      } catch (err) { state.error = err.message; state.loading = false; render(); }
+      });
     }
-
-    async function deleteRule(id) { await api(`/api/v2/monitoring/rules/${id}`, { method: 'DELETE' }); await loadViewData(true); }
-    async function ackAlert(id) { await api(`/api/v2/alerts/${id}/ack`, { method: 'POST', body: '{}' }); await loadViewData(true); }
+    async function deleteRule(id) { await runAction('Deleting rule...', async () => { await api(`/api/v2/monitoring/rules/${id}`, { method: 'DELETE' }); await loadViewData(true); }); }
+    async function ackAlert(id) { await runAction('Acknowledging alert...', async () => { await api(`/api/v2/alerts/${id}/ack`, { method: 'POST', body: '{}' }); await loadViewData(true); }); }
     async function runEvaluationSuite() {
-      state.loading = true; state.error = ''; render();
-      try {
-        await api(`/api/v2/workspaces/${state.wsId}/evaluations/run`, { method: 'POST', body: '{}' });
-        state.notice = 'Benchmark evaluation suite completed.';
+      await runAction('Starting ML & 6-architecture comparative benchmarks...', async () => {
+        await api(`/api/v2/workspaces/${state.wsId}/evaluations/run`, { method: 'POST', body: JSON.stringify({ async_run: true }) });
+        state.notice = 'Benchmark evaluation suite started in background.';
         await loadViewData(true);
-      } catch (err) { state.error = err.message; state.loading = false; render(); }
+      });
     }
-    async function unloadModelsNow() { const r = await api('/api/v2/runtime/unload-models', { method: 'POST', body: '{}' }); state.notice = `Unloaded: ${(r.unloaded||[]).join(', ') || 'none'}. RSS: ${r.memory?.process_rss_mb} MB.`; await loadViewData(true); }
-    async function deleteCred(p) { await api(`/api/v2/settings/credentials/${p}`, { method: 'DELETE' }); await loadViewData(true); }
-    async function logoutUser() { await api('/api/v2/auth/logout', { method: 'POST', body: '{}' }); state.user = null; render(); }
+    async function unloadModelsNow() { await runAction('Unloading resident local models...', async () => { const r = await api('/api/v2/runtime/unload-models', { method: 'POST', body: '{}' }); state.notice = `Unloaded: ${(r.unloaded||[]).join(', ') || 'none'}. RSS: ${r.memory?.process_rss_mb} MB.`; await loadViewData(true); }); }
+    async function deleteCred(p) { await runAction('Removing credential...', async () => { await api(`/api/v2/settings/credentials/${p}`, { method: 'DELETE' }); await loadViewData(true); }); }
+    async function logoutUser() { await api('/api/v2/auth/logout', { method: 'POST', body: '{}' }); state.user = null; state.modal = null; render(); }
 
     boot();
   </script>
